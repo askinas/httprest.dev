@@ -1,8 +1,32 @@
 {
   "name": "httprest.dev",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "A powerful offline-first HTTP REST API client for developers with advanced caching, request history, and environment management",
   "private": true,
   "type": "module",
+  "keywords": [
+    "http",
+    "rest",
+    "api",
+    "client",
+    "testing",
+    "debugging",
+    "offline-first",
+    "progressive-web-app",
+    "vue",
+    "typescript"
+  ],
+  "author": "HTTPRest.dev Team",
+  "license": "MIT",
+  "homepage": "https://httprest.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/httprest.dev.git",
+    "directory": "frontend"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/httprest.dev/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
@@ -17,9 +41,19 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@tailwindcss/postcss": "^4.1.11",
+    "autoprefixer": "^10.4.21",
+    "clsx": "^2.1.1",
+    "dexie": "^4.0.11",
+    "highlight.js": "^11.11.1",
     "pinia": "^3.0.3",
+    "postcss": "^8.5.6",
+    "shadcn-vue": "^2.2.0",
+    "tailwind-merge": "^3.3.1",
+    "tailwindcss": "^4.1.11",
     "vue": "^3.5.17",
-    "vue-router": "^4.5.1"
+    "vue-router": "^4.5.1",
+    "vue3-highlightjs": "^1.0.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.53.1",

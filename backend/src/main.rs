@@ -80,11 +80,11 @@ async fn proxy_handler(Json(payload): Json<ProxyRequest>) -> Result<Json<ProxyRe
     // Add headers from the payload.
     let mut headers = HeaderMap::new();
     for (key, value) in payload.headers {
-        if let (Ok(key), Ok(value)) = (
-            key.try_into(),
-            value.try_into(),
+        if let (Ok(header_name), Ok(header_value)) = (
+            key.parse::<axum::http::HeaderName>(),
+            value.parse::<axum::http::HeaderValue>(),
         ) {
-            headers.insert(key, value);
+            headers.insert(header_name, header_value);
         }
     }
     request_builder = request_builder.headers(headers);

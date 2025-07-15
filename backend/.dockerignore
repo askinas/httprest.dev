@@ -1,0 +1,61 @@
+# Backend .dockerignore
+
+# Rust build artifacts
+target/
+**/*.rs.bk
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Dependencies
+node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Documentation
+README.md
+docs/
+
+# Tests
+tests/
+**/*_test.rs
+
+# Coverage
+coverage/
+*.profraw
+
+# Temporary files
+tmp/
+temp/
+
+# Lock files (keep Cargo.lock)
+# Cargo.lock is kept for reproducible builds
+
+# Editor backup files
+*.bak
+*.backup
+*.tmp
