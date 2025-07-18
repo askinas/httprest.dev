@@ -1,4 +1,4 @@
-import './assets/main.css'
+import './assets/index.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -13,12 +13,14 @@ app.use(createPinia())
 app.use(router)
 
 // Initialize stores after mounting
-app.mount('#app')
+async function startApp() {
+  await initializeStores().catch(error => {
+    console.error('Failed to initialize application stores:', error)
+  })
+  app.mount('#app')
+}
 
-// Initialize stores after the app is mounted
-initializeStores().catch(error => {
-  console.error('Failed to initialize application stores:', error)
-})
+startApp()
 
 // =============================================================================
 // SERVICE WORKER REGISTRATION
@@ -335,7 +337,7 @@ function updateOnlineStatus(): void {
  */
 async function checkConnectivity(): Promise<boolean> {
   try {
-    const response = await fetch('/favicon.ico', {
+    const response = await fetch('/logo-small.png', {
       method: 'HEAD',
       cache: 'no-cache'
     })

@@ -16,7 +16,10 @@ onMounted(async () => {
 
 <template>
   <div id="app" class="min-h-screen bg-background text-foreground">
-    <MainLayout />
+    <MainLayout v-if="dataStore.isDataLoaded" />
+    <div v-else class="flex items-center justify-center min-h-screen">
+      Loading application...
+    </div>
   </div>
 </template>
 
