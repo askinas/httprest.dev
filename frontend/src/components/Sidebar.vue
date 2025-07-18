@@ -26,7 +26,7 @@
             'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white': activeTab !== 'history'
           }]"
         >
-          <History class="w-4 h-4" />
+          <HistoryIcon class="w-4 h-4" />
           <span>History</span>
         </button>
       </div>
@@ -143,22 +143,7 @@
         </div>
       </div>
       <div v-else class="p-4">
-        <h3 class="text-xs font-medium text-gray-800 dark:text-white mb-3">Recent Requests</h3>
-        <div class="space-y-2">
-          <button
-            v-for="request in history" :key="request.id"
-            @click="emit('select-request', request)"
-            class="w-full flex items-center space-x-3 px-3 py-1.5 text-left hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
-          >
-            <span :class="[`text-xs font-mono font-bold`, getMethodColor(request.method)]">
-              {{ request.method }}
-            </span>
-            <div class="flex-1 min-w-0">
-              <p class="text-xs text-gray-700 dark:text-gray-300 truncate">{{ request.url }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">2 minutes ago</p>
-            </div>
-          </button>
-        </div>
+        <HistoryComponent :history="history" @select-history="emit('select-history', $event)" />
       </div>
     </div>
 
@@ -175,8 +160,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Folder, History, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
+import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
+import HistoryComponent from './History.vue';
+import { History } from '../types';
 
 interface Request {
   id: string;
@@ -202,15 +189,16 @@ interface Collection {
 
 interface SidebarProps {
   collections: Collection[];
-  history: Request[];
+  history: History[];
 }
 
 const props = defineProps<SidebarProps>();
 
 const emit = defineEmits([
-  'select-request',
-  'create-collection',
-  'update-collection',
+    'select-request',
+    'select-history',
+    'create-collection',
+    'update-collection',
 ]);
 
 const activeTab = ref<'collections' | 'history'>('collections');

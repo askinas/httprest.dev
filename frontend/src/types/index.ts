@@ -71,3 +71,6 @@ export interface User {
   avatar?: string;
 }
 
+export interface History extends Tab {
+  timestamp: number;
+}

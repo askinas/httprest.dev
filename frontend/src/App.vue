@@ -4,6 +4,7 @@
       :collections="collections"
       :history="history"
       @select-request="handleSelectRequest"
+      @select-history="handleSelectHistory"
       @create-collection="handleCreateCollection"
       @update-collection="handleUpdateCollection"
     />
@@ -64,7 +65,9 @@
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue';
 import { useEnvironmentStore } from './stores/environment';
+import { useHistoryStore } from './stores/history';
 import { storeToRefs } from 'pinia';
+import { apiClient } from './services/api';
 import Sidebar from './components/Sidebar.vue';
 import Navbar from './components/Navbar.vue';
 import TabBar from './components/TabBar.vue';
@@ -101,9 +104,12 @@ const activeTabId = ref<string>(tabs.value[0]?.id);
 
     const environmentStore = useEnvironmentStore();
     const { environments, activeEnvironment } = storeToRefs(environmentStore);
+    const historyStore = useHistoryStore();
+    const { history } = storeToRefs(historyStore);
 
     onMounted(async () => {
       await environmentStore.fetchEnvironments();
+      await historyStore.fetchHistory();
     });
 
 const user = ref<User>({
@@ -140,11 +146,6 @@ const collections = ref<Collection[]>([
   },
 ]);
 
-const history = ref<Request[]>([
-  { id: '1', name: 'Get Users', method: 'GET', url: 'https://jsonplaceholder.typicode.com/users' },
-  { id: '2', name: 'Get Posts', method: 'GET', url: 'https://jsonplaceholder.typicode.com/posts' },
-  { id: '3', name: 'Create Post', method: 'POST', url: 'https://jsonplaceholder.typicode.com/posts' },
-]);
 
 const activeTab = computed(() => tabs.value.find(tab => tab.id === activeTabId.value) || tabs.value[0]);
 
@@ -160,67 +161,44 @@ const handleSendRequest = async () => {
   if (!activeTab.value.url.trim()) return;
 
   updateActiveTab({ isLoading: true });
-  const startTime = Date.now();
 
   try {
-    const requestHeaders: Record<string, string> = {};
-    activeTab.value.headers.forEach(header => {
-      if (header.enabled && header.key && header.value) {
-        requestHeaders[header.key] = header.value;
-      }
+    const response = await apiClient.sendRequest(activeTab.value);
+    
+    updateActiveTab({
+      response,
+      isLoading: false,
     });
-
-    const requestOptions: RequestInit = {
-      method: activeTab.value.method,
-      headers: requestHeaders,
-    };
-
-    if (activeTab.value.method !== 'GET' && activeTab.value.method !== 'HEAD' && activeTab.value.body.trim()) {
-      requestOptions.body = activeTab.value.body;
-    }
-
-    const response = await fetch(activeTab.value.url, requestOptions);
-    const responseData = await response.json();
-    const endTime = Date.now();
-
-    const responseHeaders: Record<string, string> = {};
-    response.headers.forEach((value, key) => {
-      responseHeaders[key] = value;
-    });
-
-    const responseResult: ResponseData = {
-      status: response.status,
-      statusText: response.statusText,
-      headers: responseHeaders,
-      data: responseData,
-      time: endTime - startTime,
-      size: JSON.stringify(responseData).length,
-    };
-
-    updateActiveTab({ 
-      response: responseResult,
-      isLoading: false 
+    
+    await historyStore.addHistory({
+      ...activeTab.value,
+      response,
     });
   } catch (error) {
-    const endTime = Date.now();
     const errorResponse: ResponseData = {
       status: 0,
-      statusText: 'Network Error',
+      statusText: 'Error',
       headers: {},
-      data: { error: 'Failed to fetch: ' + (error as Error).message },
-      time: endTime - startTime,
+      data: { error: (error as Error).message },
+      time: 0,
       size: 0,
     };
-
-    updateActiveTab({ 
+    
+    updateActiveTab({
       response: errorResponse,
-      isLoading: false 
+      isLoading: false,
     });
   }
 };
 
 const handleSelectRequest = (request: Request) => {
   const newTab = createNewTab(request);
+  tabs.value = [...tabs.value, newTab];
+  activeTabId.value = newTab.id;
+};
+
+const handleSelectHistory = (history: History) => {
+  const newTab = createNewTab(history);
   tabs.value = [...tabs.value, newTab];
   activeTabId.value = newTab.id;
 };
