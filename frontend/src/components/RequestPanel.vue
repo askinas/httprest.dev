@@ -303,7 +303,42 @@
         </div>
       </div>
       <div v-else-if="activeTab === 'body'" class="p-3">
-        <div class="mb-3">
+        <div class="flex items-center space-x-4 mb-3">
+          <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
+            <input type="radio" value="raw" :checked="bodyType === 'raw'" @change="updateBodyType('raw')" class="form-radio" />
+            <span>Raw</span>
+          </label>
+          <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
+            <input type="radio" value="form-data" :checked="bodyType === 'form-data'" @change="updateBodyType('form-data')" class="form-radio" />
+            <span>Form Data</span>
+          </label>
+          <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
+            <input type="radio" value="x-www-form-urlencoded" :checked="bodyType === 'x-www-form-urlencoded'" @change="updateBodyType('x-www-form-urlencoded')" class="form-radio" />
+            <span>x-www-form-urlencoded</span>
+          </label>
+          <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
+            <input type="radio" value="binary" :checked="bodyType === 'binary'" @change="updateBodyType('binary')" class="form-radio" />
+            <span>Binary</span>
+          </label>
+        </div>
+        <EditEntries
+          v-if="bodyType === 'x-www-form-urlencoded'"
+          :entries="body"
+          @entries-change="(e) => emit('body-change', { type: 'x-www-form-urlencoded', data: e })"
+        />
+        <FormData
+          v-if="bodyType === 'form-data'"
+          :entries="body"
+          @entries-change="(e) => emit('body-change', { type: 'form-data', data: e })"
+        />
+        <div v-if="bodyType === 'binary'" class="p-3">
+          <input
+            type="file"
+            @change="(e) => emit('body-change', { type: 'binary', data: (e.target as HTMLInputElement).files?.[0] })"
+            class="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
+          />
+        </div>
+        <div v-if="bodyType === 'raw'" class="mb-3">
           <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
             Request Body (JSON)
           </label>
@@ -353,6 +388,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Send, Plus, X, ChevronDown, Save, FileText } from 'lucide-vue-next';
+import EditEntries from './EditEntries.vue';
+import FormData from './FormData.vue';
 
 interface Header {
   key: string;
@@ -371,8 +408,13 @@ interface RequestPanelProps {
   url: string;
   headers: Header[];
   params: Param[];
-  body: string;
-  authType: string;
+  body:
+      | string
+      | FormDataEntry[]
+      | UrlEncodedFormEntry[]
+      | null;
+    authType: string;
+    bodyType: 'form-data' | 'x-www-form-urlencoded' | 'raw' | 'binary';
   authConfig: Record<string, string>;
   preScript: string;
   postScript: string;
@@ -444,6 +486,14 @@ const removeParam = (index: number) => {
 
 const updateAuthConfig = (key: string, value: string) => {
   emit('auth-change', props.authType, { ...props.authConfig, [key]: value });
+};
+
+import { UrlEncodedFormEntry, FormDataEntry } from '../types';
+
+const updateBodyType = (type: 'form-data' | 'x-www-form-urlencoded' | 'raw' | 'binary') => {
+  const data =
+    type === 'form-data' || type === 'x-www-form-urlencoded' ? [] : '';
+  emit('body-change', { type, data });
 };
 
 const handleSave = () => {

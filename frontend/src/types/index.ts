@@ -10,6 +10,19 @@ export interface Param {
   enabled: boolean;
 }
 
+export interface FormDataEntry {
+  key: string;
+  value: string;
+  type: 'text' | 'file';
+  enabled: boolean;
+}
+
+export interface UrlEncodedFormEntry {
+  key: string;
+  value: string;
+  enabled: boolean;
+}
+
 export interface Request {
   id: string;
   name: string;
@@ -48,7 +61,12 @@ export interface Tab {
   url: string;
   headers: Header[];
   params: Param[];
-  body: string;
+  body:
+    | string
+    | FormDataEntry[]
+    | UrlEncodedFormEntry[]
+    | null;
+  bodyType: 'raw' | 'form-data' | 'x-www-form-urlencoded' | 'binary';
   authType: string;
   authConfig: Record<string, string>;
   preScript: string;

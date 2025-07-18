@@ -35,6 +35,7 @@
           :headers="activeTab.headers"
           :params="activeTab.params"
           :body="activeTab.body"
+          :body-type="activeTab.bodyType"
           :auth-type="activeTab.authType"
           :auth-config="activeTab.authConfig"
           :pre-script="activeTab.preScript"
@@ -43,7 +44,7 @@
           @url-change="(url) => updateActiveTab({ url })"
           @headers-change="(headers) => updateActiveTab({ headers })"
           @params-change="(params) => updateActiveTab({ params })"
-          @body-change="(body) => updateActiveTab({ body })"
+          @body-change="(body) => updateActiveTab({ body: body.data, bodyType: body.type })"
           @auth-change="handleAuthChange"
           @pre-script-change="(preScript) => updateActiveTab({ preScript })"
           @post-script-change="(postScript) => updateActiveTab({ postScript })"
@@ -66,6 +67,7 @@
 import { onMounted, computed, ref } from 'vue';
 import { useEnvironmentStore } from './stores/environment';
 import { useHistoryStore } from './stores/history';
+import { useTabsStore } from './stores/tabs';
 import { storeToRefs } from 'pinia';
 import { apiClient } from './services/api';
 import Sidebar from './components/Sidebar.vue';
@@ -73,39 +75,14 @@ import Navbar from './components/Navbar.vue';
 import TabBar from './components/TabBar.vue';
 import RequestPanel from './components/RequestPanel.vue';
 import ResponsePanel from './components/ResponsePanel.vue';
-import { Tab, Collection, Request, Header, Param, ResponseData, User } from './types';
-
-// Create initial tab
-const createNewTab = (request?: Request): Tab => ({
-  id: Date.now().toString(),
-  name: request?.name || 'Untitled Request',
-  method: request?.method || 'GET',
-  url: request?.url || '',
-  headers: [
-    { key: 'Content-Type', value: 'application/json', enabled: true },
-    { key: 'Authorization', value: '', enabled: false },
-  ],
-  params: [
-    { key: 'limit', value: '10', enabled: true },
-    { key: 'offset', value: '0', enabled: false },
-  ],
-  body: '{\n  "key": "value"\n}',
-  authType: 'No Auth',
-  authConfig: {},
-  preScript: '',
-  postScript: '',
-  response: null,
-  isLoading: false,
-  isDirty: false,
-});
-
-const tabs = ref<Tab[]>([createNewTab()]);
-const activeTabId = ref<string>(tabs.value[0]?.id);
+import { Tab, Collection, Request, ResponseData, User, History } from './types';
 
     const environmentStore = useEnvironmentStore();
     const { environments, activeEnvironment } = storeToRefs(environmentStore);
     const historyStore = useHistoryStore();
     const { history } = storeToRefs(historyStore);
+    const tabsStore = useTabsStore();
+    const { tabs, activeTabId, activeTab } = storeToRefs(tabsStore);
 
     onMounted(async () => {
       await environmentStore.fetchEnvironments();
@@ -147,14 +124,8 @@ const collections = ref<Collection[]>([
 ]);
 
 
-const activeTab = computed(() => tabs.value.find(tab => tab.id === activeTabId.value) || tabs.value[0]);
-
 const updateActiveTab = (updates: Partial<Tab>) => {
-  tabs.value = tabs.value.map(tab => 
-    tab.id === activeTabId.value 
-      ? { ...tab, ...updates, isDirty: true }
-      : tab
-  );
+  tabsStore.updateActiveTab(updates);
 };
 
 const handleSendRequest = async () => {
@@ -163,8 +134,31 @@ const handleSendRequest = async () => {
   updateActiveTab({ isLoading: true });
 
   try {
-    const response = await apiClient.sendRequest(activeTab.value);
+    const rawResponse = await apiClient.sendRequest(activeTab.value);
     
+    // Parse the body if content-type is JSON
+    let parsedBody = rawResponse.body;
+    if (
+      rawResponse.headers['content-type'] &&
+      rawResponse.headers['content-type'].includes('application/json')
+    ) {
+      try {
+        parsedBody = JSON.parse(rawResponse.body);
+      } catch {
+        parsedBody = rawResponse.body; // fallback to raw string
+      }
+    }
+
+    // Pass to ResponsePanel
+    const response = {
+      status: rawResponse.status,
+      statusText: rawResponse.statusText ?? '',
+      headers: rawResponse.headers,
+      data: parsedBody,
+      time: rawResponse.time,
+      size: rawResponse.size,
+    };
+
     updateActiveTab({
       response,
       isLoading: false,
@@ -192,19 +186,15 @@ const handleSendRequest = async () => {
 };
 
 const handleSelectRequest = (request: Request) => {
-  const newTab = createNewTab(request);
-  tabs.value = [...tabs.value, newTab];
-  activeTabId.value = newTab.id;
+  tabsStore.handleSelectRequest(request);
 };
 
 const handleSelectHistory = (history: History) => {
-  const newTab = createNewTab(history);
-  tabs.value = [...tabs.value, newTab];
-  activeTabId.value = newTab.id;
+  tabsStore.handleSelectRequest(history);
 };
 
 const handleAuthChange = (type: string, config: Record<string, string>) => {
-  updateActiveTab({ authType: type, authConfig: config });
+  tabsStore.updateActiveTab({ authType: type, authConfig: config });
 };
 
 const handleCreateCollection = () => {
@@ -212,28 +202,15 @@ const handleCreateCollection = () => {
 };
 
 const handleNewTab = () => {
-  const newTab = createNewTab();
-  tabs.value = [...tabs.value, newTab];
-  activeTabId.value = newTab.id;
+  tabsStore.handleNewTab();
 };
 
 const handleTabClose = (tabId: string) => {
-  if (tabs.value.length === 1) return; // Don't close the last tab
-
-  const tabIndex = tabs.value.findIndex(tab => tab.id === tabId);
-  const newTabs = tabs.value.filter(tab => tab.id !== tabId);
-  
-  tabs.value = newTabs;
-  
-  // If closing active tab, switch to adjacent tab
-  if (tabId === activeTabId.value) {
-    const newActiveIndex = tabIndex > 0 ? tabIndex - 1 : 0;
-    activeTabId.value = newTabs[newActiveIndex].id;
-  }
+  tabsStore.handleTabClose(tabId);
 };
 
 const handleSave = () => {
-  updateActiveTab({ isDirty: false });
+  tabsStore.updateActiveTab({ isDirty: false });
   console.log('Save request');
 };
 
