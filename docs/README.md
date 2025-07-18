@@ -10,7 +10,6 @@ Welcome to the HTTPRest.dev documentation! This directory contains comprehensive
 - [Quick Start](../README.md#quick-start) - Get up and running in minutes
 
 ### Development
-- [Contributing Guide](../CONTRIBUTING.md) - How to contribute to the project
 - [Development Setup](../README.md#development) - Local development environment
 - [Architecture Overview](../README.md#architecture) - System design and components
 - [API Documentation](API.md) - Backend API reference
@@ -28,7 +27,6 @@ Welcome to the HTTPRest.dev documentation! This directory contains comprehensive
 ## 🚀 Quick Links
 
 - **New to HTTPRest.dev?** Start with the [Main README](../README.md)
-- **Want to contribute?** Check the [Contributing Guide](../CONTRIBUTING.md)
 - **Need to deploy?** See the [Deployment Guide](DEPLOYMENT.md)
 - **API developer?** Read the [API Documentation](API.md)
 
@@ -52,7 +50,6 @@ Documentation improvements are always welcome! Please:
 4. Test any code examples
 5. Update the index when adding new files
 
-See the [Contributing Guide](../CONTRIBUTING.md) for more details.
 
 ## 📧 Support
 
@@ -61,7 +58,3 @@ If you can't find what you're looking for:
 1. Check the [troubleshooting guide](../README.md#troubleshooting)
 2. Search existing [GitHub issues](https://github.com/yourusername/httprest.dev/issues)
 3. Open a new issue with the `documentation` label
-
-## 📄 License
-
-This documentation is part of HTTPRest.dev and is licensed under the [MIT License](../LICENSE).
