@@ -19,7 +19,7 @@
           <div class="p-2">
             <div class="mb-2">
               <button
-                @click="onEnvironmentSelect(null); showEnvironments = false;"
+                @click="emit('environment-select', null); showEnvironments = false;"
                 :class="[`w-full text-left px-3 py-2 text-xs rounded-lg transition-colors dark:text-gray-300`, {
                   'bg-blue-50 text-blue-600': !activeEnvironment,
                   'text-gray-700 hover:bg-gray-50': activeEnvironment
@@ -32,7 +32,7 @@
             <div v-if="environments.length > 0" class="border-t border-gray-100 pt-2 mb-2">
               <div v-for="env in environments" :key="env.id" class="flex items-center group">
                 <button
-                  @click="onEnvironmentSelect(env); showEnvironments = false;"
+                  @click="emit('environment-select', env); showEnvironments = false;"
                   :class="[`flex-1 text-left px-3 py-2 text-xs rounded-lg transition-colors dark:text-gray-300`, {
                     'bg-blue-50 text-blue-600': activeEnvironment?.id === env.id,
                     'text-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700': activeEnvironment?.id !== env.id
@@ -48,7 +48,7 @@
                     <Edit2 class="w-3 h-3" />
                   </button>
                   <button
-                    @click="onEnvironmentDelete(env.id)"
+                    @click="emit('environment-delete', env.id)"
                     class="p-1 text-gray-400 dark:text-gray-500 hover:text-red-600 transition-colors"
                   >
                     <Trash2 class="w-3 h-3" />
@@ -217,10 +217,7 @@ const emit = defineEmits([
   'environment-create',
   'environment-update',
   'environment-delete',
-]);
-const onEnvironmentSelect = (env: Environment | null) => {
-  emit('environment-select', env);
-};
+  ]);
 const showEnvironments = ref(false);
 const showProfile = ref(false);
 const showEnvModal = ref(false);

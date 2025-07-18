@@ -215,7 +215,7 @@
           </label>
           <select
             :value="authType"
-            @change="(e) => emit('auth-change', (e.target as HTMLSelectElement).value, {}) ">
+            @change="(e) => emit('auth-change', (e.target as HTMLSelectElement).value, {})">
             <option v-for="type in authTypes" :key="type" :value="type">{{ type }}</option>
           </select>
         </div>
@@ -326,7 +326,7 @@
           <textarea
             :value="preScript"
             @input="(e) => emit('pre-script-change', (e.target as HTMLTextAreaElement).value)"
-            placeholder="// This script will be executed before the request is sent\n// You can set variables, modify headers, etc.\n\npm.globals.set('timestamp'), Date.now());\npm.request.headers.add({\n  key: 'X-Timestamp',\n  value: pm.globals.get('timestamp')\n});"
+            placeholder="// This script will be executed before the request is sent\n// You can set variables, modify headers, etc.\n\npm.globals.set(\'timestamp\'), Date.now());\npm.request.headers.add({\n  key: \'X-Timestamp\',\n  value: pm.globals.get(\'timestamp\')\n});"
             rows="10"
             class="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs"
           />
