@@ -1,13 +1,12 @@
 [package]
-name = "api-client-proxy"
+name = "httprest-proxy"
 version = "1.0.0"
 edition = "2021"
 description = "CORS proxy server for HTTPRest.dev - handles cross-origin requests for the API client"
 authors = ["HTTPRest.dev Team"]
-license = "MIT"
-repository = "https://github.com/yourusername/httprest.dev"
+repository = "https://github.com/askinas/httprest.dev"
 homepage = "https://httprest.dev"
-documentation = "https://github.com/yourusername/httprest.dev#readme"
+documentation = "https://github.com/askinas/httprest.dev#readme"
 readme = "../README.md"
 keywords = ["http", "cors", "proxy", "api", "web"]
 categories = ["web-programming", "network-programming"]

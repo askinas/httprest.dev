@@ -5,11 +5,14 @@
       :history="history"
       @select-request="handleSelectRequest"
       @select-history="handleSelectHistory"
-      @create-collection="handleCreateCollection"
-      @update-collection="handleUpdateCollection"
-    />
-
-    <div class="flex-1 flex flex-col">
+      @create-collection="isCreateCollectionModalOpen = true"
+            @update-collection="handleUpdateCollection"
+            @rename-collection="openRenameCollectionModal"
+            @delete-collection="openDeleteCollectionModal"
+            @delete-request="openDeleteRequestModal"
+            @add-folder="openAddFolderModal"
+          />
+          <div class="flex-1 flex flex-col">
       <Navbar
         :environments="environments"
         :active-environment="activeEnvironment"
@@ -60,14 +63,53 @@
         />
       </div>
     </div>
-  </div>
-</template>
+     <CreateCollectionModal
+           v-if="isCreateCollectionModalOpen"
+           @close="isCreateCollectionModalOpen = false"
+           @create="handleCreateCollection"
+         />
+         <SaveRequestModal
+           v-if="isSaveRequestModalOpen"
+           :collections="collections"
+           :default-name="activeTab.name"
+           :default-collection-id="activeTab.collectionId"
+           :default-folder-id="activeTab.parentId"
+           @close="isSaveRequestModalOpen = false"
+           @save="handleSaveRequest"
+           @create-collection="isCreateCollectionModalOpen = true"
+         />
+         <RenameCollectionModal
+               v-if="isRenameCollectionModalOpen && collectionToRename"
+               :collection-name="collectionToRename.name"
+               @close="isRenameCollectionModalOpen = false"
+               @rename="handleRenameCollection"
+             />
+             <DeleteCollectionModal
+                   v-if="isDeleteCollectionModalOpen && collectionToDelete"
+                   :collection-name="collectionToDelete.name"
+                   @close="isDeleteCollectionModalOpen = false"
+                   @delete="handleDeleteCollection"
+                 />
+                 <DeleteRequestModal
+                       v-if="isDeleteRequestModalOpen && requestToDelete"
+                       :request-name="requestToDelete.requestName"
+                       @close="isDeleteRequestModalOpen = false"
+                       @delete="handleDeleteRequest"
+                     />
+                     <AddFolderModal
+                       v-if="isAddFolderModalOpen"
+                       @close="isAddFolderModalOpen = false"
+                       @add="handleAddFolder"
+                     />
+                   </div>
+                 </template>
 
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue';
 import { useEnvironmentStore } from './stores/environment';
 import { useHistoryStore } from './stores/history';
 import { useTabsStore } from './stores/tabs';
+import { useCollectionStore } from './stores/collection';
 import { storeToRefs } from 'pinia';
 import { apiClient } from './services/api';
 import Sidebar from './components/Sidebar.vue';
@@ -75,6 +117,12 @@ import Navbar from './components/Navbar.vue';
 import TabBar from './components/TabBar.vue';
 import RequestPanel from './components/RequestPanel.vue';
 import ResponsePanel from './components/ResponsePanel.vue';
+import CreateCollectionModal from './components/modals/CreateCollectionModal.vue';
+import SaveRequestModal from './components/modals/SaveRequestModal.vue';
+import RenameCollectionModal from './components/modals/RenameCollectionModal.vue';
+import DeleteCollectionModal from './components/modals/DeleteCollectionModal.vue';
+import DeleteRequestModal from './components/modals/DeleteRequestModal.vue';
+import AddFolderModal from './components/modals/AddFolderModal.vue';
 import { Tab, Collection, Request, ResponseData, User, History } from './types';
 
     const environmentStore = useEnvironmentStore();
@@ -83,48 +131,33 @@ import { Tab, Collection, Request, ResponseData, User, History } from './types';
     const { history } = storeToRefs(historyStore);
     const tabsStore = useTabsStore();
     const { tabs, activeTabId, activeTab } = storeToRefs(tabsStore);
-
+    const collectionStore = useCollectionStore();
+    const { collections } = storeToRefs(collectionStore);
+    
     onMounted(async () => {
       await environmentStore.fetchEnvironments();
       await historyStore.fetchHistory();
+      await collectionStore.fetchCollections();
     });
-
-const user = ref<User>({
-  id: '1',
-  name: 'John Doe',
-  email: 'john.doe@example.com'
-});
-
-// Sample data
-const collections = ref<Collection[]>([
-  {
-    id: '1',
-    name: 'My API Collection',
-    folders: [
-      { id: 'f1', name: 'Authentication', parentId: undefined, isExpanded: true },
-      { id: 'f2', name: 'User Management', parentId: undefined, isExpanded: false },
-      { id: 'f3', name: 'Admin', parentId: 'f2', isExpanded: false },
-    ],
-    requests: [
-      { id: '1', name: 'Get Users', method: 'GET', url: 'https://jsonplaceholder.typicode.com/users', parentId: 'f2' },
-      { id: '2', name: 'Create User', method: 'POST', url: 'https://jsonplaceholder.typicode.com/users', parentId: 'f2' },
-      { id: '3', name: 'Update User', method: 'PUT', url: 'https://jsonplaceholder.typicode.com/users/1', parentId: 'f3' },
-      { id: '6', name: 'Get Profile', method: 'GET', url: 'https://jsonplaceholder.typicode.com/users/me' },
-    ],
-  },
-  {
-    id: '2',
-    name: 'Auth API',
-    folders: [],
-    requests: [
-      { id: '4', name: 'Login', method: 'POST', url: 'https://api.example.com/auth/login', parentId: undefined },
-      { id: '5', name: 'Logout', method: 'POST', url: 'https://api.example.com/auth/logout', parentId: undefined },
-    ],
-  },
-]);
-
-
-const updateActiveTab = (updates: Partial<Tab>) => {
+    
+    const user = ref<User>({
+      id: '1',
+      name: 'John Doe',
+      email: 'john.doe@example.com'
+    });
+    
+    const isCreateCollectionModalOpen = ref(false);
+    const isSaveRequestModalOpen = ref(false);
+    const isRenameCollectionModalOpen = ref(false);
+    const isDeleteCollectionModalOpen = ref(false);
+    const isDeleteRequestModalOpen = ref(false);
+    const isAddFolderModalOpen = ref(false);
+    const collectionToRename = ref<Collection | null>(null);
+    const collectionToDelete = ref<Collection | null>(null);
+    const requestToDelete = ref<{ collectionId: string, requestId: string, requestName: string } | null>(null);
+    const collectionToAddTo = ref<string | null>(null);
+    
+    const updateActiveTab = (updates: Partial<Tab>) => {
   tabsStore.updateActiveTab(updates);
 };
 
@@ -186,7 +219,7 @@ const handleSendRequest = async () => {
 };
 
 const handleSelectRequest = (request: Request) => {
-  tabsStore.handleSelectRequest(request);
+  tabsStore.handleSelectRequest(request, request.collectionId);
 };
 
 const handleSelectHistory = (history: History) => {
@@ -197,8 +230,9 @@ const handleAuthChange = (type: string, config: Record<string, string>) => {
   tabsStore.updateActiveTab({ authType: type, authConfig: config });
 };
 
-const handleCreateCollection = () => {
-  console.log('Create new collection');
+const handleCreateCollection = async (name: string) => {
+  await collectionStore.createCollection(name);
+  isCreateCollectionModalOpen.value = false;
 };
 
 const handleNewTab = () => {
@@ -209,13 +243,48 @@ const handleTabClose = (tabId: string) => {
   tabsStore.handleTabClose(tabId);
 };
 
-const handleSave = () => {
-  tabsStore.updateActiveTab({ isDirty: false });
-  console.log('Save request');
+const handleSave = async () => {
+  const tab = activeTab.value;
+  if (tab.requestId && tab.collectionId) {
+    const request_data = JSON.parse(JSON.stringify(tab));
+    delete request_data.isDirty;
+    
+    await collectionStore.updateRequestInCollection(tab.collectionId, tab.requestId, request_data);
+    tabsStore.updateActiveTab({ isDirty: false });
+  } else {
+    handleSaveAs();
+  }
 };
 
 const handleSaveAs = () => {
-  console.log('Save as new request');
+  isSaveRequestModalOpen.value = true;
+};
+
+const handleSaveRequest = async (data: { name: string, collectionId: string, folderId?: string }) => {
+  const { name, collectionId, folderId } = data;
+  const request_data = JSON.parse(JSON.stringify(activeTab.value));
+  delete request_data.response;
+  delete request_data.isLoading;
+  delete request_data.isDirty;
+
+  if (activeTab.value.requestId && activeTab.value.collectionId) {
+    // Update existing request
+    await collectionStore.updateRequestInCollection(activeTab.value.collectionId, activeTab.value.requestId, {
+      ...request_data,
+      name,
+      parentId: folderId,
+    });
+  } else {
+    // Add new request
+    const newRequest = await collectionStore.addRequestToCollection(collectionId, {
+      ...request_data,
+      name,
+      parentId: folderId,
+    });
+    tabsStore.updateActiveTab({ requestId: newRequest.id, collectionId: collectionId, name: newRequest.name, isDirty: false });
+  }
+  isSaveRequestModalOpen.value = false;
+  tabsStore.updateActiveTab({ isDirty: false });
 };
 
 const handleUpdateCollection = (updatedCollection: Collection) => {
@@ -234,5 +303,57 @@ const handleEnvironmentUpdate = (id: string, name: string, variables: Record<str
 
 const handleEnvironmentDelete = (id: string) => {
   environmentStore.removeEnvironment(id);
+};
+
+const openRenameCollectionModal = (collection: Collection) => {
+  collectionToRename.value = collection;
+  isRenameCollectionModalOpen.value = true;
+};
+
+const handleRenameCollection = async (newName: string) => {
+  if (collectionToRename.value) {
+    await collectionStore.renameCollection(collectionToRename.value.id, newName);
+    isRenameCollectionModalOpen.value = false;
+    collectionToRename.value = null;
+  }
+};
+
+const openDeleteCollectionModal = (collection: Collection) => {
+  collectionToDelete.value = collection;
+  isDeleteCollectionModalOpen.value = true;
+};
+
+const handleDeleteCollection = async () => {
+  if (collectionToDelete.value) {
+    await collectionStore.deleteCollection(collectionToDelete.value.id);
+    isDeleteCollectionModalOpen.value = false;
+    collectionToDelete.value = null;
+  }
+};
+
+const openDeleteRequestModal = (data: { collectionId: string, requestId: string, requestName: string }) => {
+  requestToDelete.value = data;
+  isDeleteRequestModalOpen.value = true;
+};
+
+const handleDeleteRequest = async () => {
+  if (requestToDelete.value) {
+    await collectionStore.deleteRequestFromCollection(requestToDelete.value.collectionId, requestToDelete.value.requestId);
+    isDeleteRequestModalOpen.value = false;
+    requestToDelete.value = null;
+  }
+};
+
+const openAddFolderModal = (collectionId: string) => {
+  collectionToAddTo.value = collectionId;
+  isAddFolderModalOpen.value = true;
+};
+
+const handleAddFolder = async (name: string) => {
+  if (collectionToAddTo.value) {
+    await collectionStore.addFolderToCollection(collectionToAddTo.value, { name });
+    isAddFolderModalOpen.value = false;
+    collectionToAddTo.value = null;
+  }
 };
 </script>
