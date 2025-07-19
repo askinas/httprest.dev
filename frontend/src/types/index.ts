@@ -26,14 +26,28 @@ export interface UrlEncodedFormEntry {
 export interface Request {
   id: string;
   name: string;
+  collectionId?: string;
   method: string;
   url: string;
+  headers: Header[];
+  params: Param[];
+  body:
+    | string
+    | FormDataEntry[]
+    | UrlEncodedFormEntry[]
+    | null;
+  bodyType: 'raw' | 'form-data' | 'x-www-form-urlencoded' | 'binary';
+  authType: string;
+  authConfig: Record<string, string>;
+  preScript: string;
+  postScript: string;
   parentId?: string;
 }
 
 export interface Folder {
   id: string;
   name: string;
+  collectionId: string;
   parentId?: string;
   isExpanded: boolean;
 }
@@ -56,6 +70,9 @@ export interface ResponseData {
 
 export interface Tab {
   id: string;
+  collectionId?: string;
+  parentId?: string;
+  requestId?: string;
   name: string;
   method: string;
   url: string;

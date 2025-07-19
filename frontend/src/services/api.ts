@@ -1,4 +1,6 @@
 import { Tab, UrlEncodedFormEntry, FormDataEntry } from '../types';
+import { useEnvironmentStore } from '../stores/environment';
+import { storeToRefs } from 'pinia';
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -11,17 +13,46 @@ const fileToBase64 = (file: File): Promise<string> =>
 
 export const apiClient = {
   sendRequest: async (request: Tab) => {
-    let body: string | undefined;
+
+    const environmentStore = useEnvironmentStore();
+    const { activeEnvironment } = storeToRefs(environmentStore);
+
+    const resolveVariables = (input: string) => {
+      if (!activeEnvironment.value) return input;
+      let resolved = input;
+      for (const key in activeEnvironment.value.variables) {
+        const value = activeEnvironment.value.variables[key];
+        resolved = resolved.replace(new RegExp(`{{\s*${key}\s*}}`, 'g'), value);
+      }
+      return resolved;
+    };
+
+    const url = resolveVariables(request.url);
+
+/*     let resolvedBody: string | FormDataEntry[] | UrlEncodedFormEntry[] | null = null;
+    if (typeof request.body === 'string') {
+      resolvedBody = resolveVariables(request.body);
+    } else if (Array.isArray(request.body)) {
+      resolvedBody = request.body.map(entry => ({
+        ...entry,
+        key: resolveVariables(entry.key),
+        value: resolveVariables(entry.value),
+      }));
+    } else {
+      resolvedBody = request.body;
+    } */
+
     const headers = request.headers.reduce((acc, header) => {
       if (header.enabled) {
-        acc[header.key] = header.value;
+        acc[resolveVariables(header.key)] = resolveVariables(header.value);
       }
       return acc;
     }, {} as Record<string, string>);
 
+    let body: string | undefined;
     switch (request.bodyType) {
       case 'raw':
-        body = request.body as string;
+        body = resolveVariables(request.body as string);
         break;
       case 'x-www-form-urlencoded':
         {
@@ -29,7 +60,7 @@ export const apiClient = {
           if (Array.isArray(request.body)) {
             (request.body as UrlEncodedFormEntry[]).forEach((entry) => {
               if (entry.enabled) {
-                params.append(entry.key, entry.value);
+                params.append(resolveVariables(entry.key), resolveVariables(entry.value));
               }
             });
           }
@@ -49,7 +80,7 @@ export const apiClient = {
             if (Array.isArray(request.body)) {
                 (request.body as FormDataEntry[]).forEach((entry) => {
                     if (entry.enabled) {
-                        params.append(entry.key, entry.value as string);
+                        params.append(resolveVariables(entry.key), resolveVariables(entry.value as string));
                     }
                 });
             }
@@ -68,18 +99,19 @@ export const apiClient = {
         }
         break;
     }
-
+  
     const proxyRequestBody = {
       method: request.method,
-      url: request.url,
+      url,
       headers,
       body,
     };
 
-    const response = await fetch('http://127.0.0.1:8000/proxy', {
+    const response = await fetch('https://rjped6vakm3mfmkhkysz2tjmqa0wsqhb.lambda-url.us-east-1.on.aws', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
       },
       body: JSON.stringify(proxyRequestBody),
     });

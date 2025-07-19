@@ -242,7 +242,7 @@ const getMethodColor = (method: string) => {
 };
 
 const handleRequestClick = (request: Request) => {
-  emit('select-request', request);
+  emit('select-request', { ...request, collectionId: props.collection.id });
 };
 
 const handleFolderToggle = (folderId: string) => {
@@ -251,7 +251,7 @@ const handleFolderToggle = (folderId: string) => {
 
 const handleFolderDropdownAction = (action: string, folderId: string) => {
   openDropdown.value = null;
-  emit('folder-dropdown-action', action, folderId);
+  emit('folder-dropdown-action', action, folderId, props.collection.id);
 };
 
 const handleRequestDropdownAction = (action: string, requestId: string) => {

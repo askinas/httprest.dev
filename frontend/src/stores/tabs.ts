@@ -2,25 +2,28 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { Tab, Request } from '../types';
 
-const createNewTab = (request?: Request): Tab => ({
+const createNewTab = (request?: Request, collectionId?: string, parentId?: string): Tab => ({
   id: Date.now().toString(),
+  collectionId: collectionId,
+  parentId: parentId,
+  requestId: request?.id,
   name: request?.name || 'Untitled Request',
   method: request?.method || 'GET',
   url: request?.url || '',
-  headers: [
+  headers: request?.headers || [
     { key: 'Content-Type', value: 'application/json', enabled: true },
     { key: 'Authorization', value: '', enabled: false },
   ],
-  params: [
+  params: request?.params || [
     { key: 'limit', value: '10', enabled: true },
     { key: 'offset', value: '0', enabled: false },
   ],
-  body: [],
-  bodyType: 'form-data',
-  authType: 'No Auth',
-  authConfig: {},
-  preScript: '',
-  postScript: '',
+  body: request?.body || [],
+  bodyType: request?.bodyType || 'form-data',
+  authType: request?.authType || 'No Auth',
+  authConfig: request?.authConfig || {},
+  preScript: request?.preScript || '',
+  postScript: request?.postScript || '',
   response: null,
   isLoading: false,
   isDirty: false,
@@ -40,8 +43,8 @@ export const useTabsStore = defineStore('tabs', () => {
     );
   };
 
-  const handleNewTab = () => {
-    const newTab = createNewTab();
+  const handleNewTab = (collectionId?: string, parentId?: string) => {
+    const newTab = createNewTab(undefined, collectionId, parentId);
     tabs.value = [...tabs.value, newTab];
     activeTabId.value = newTab.id;
   };
@@ -60,8 +63,8 @@ export const useTabsStore = defineStore('tabs', () => {
     }
   };
 
-  const handleSelectRequest = (request: Request) => {
-    const newTab = createNewTab(request);
+  const handleSelectRequest = (request: Request, collectionId?: string) => {
+    const newTab = createNewTab(request, collectionId);
     tabs.value = [...tabs.value, newTab];
     activeTabId.value = newTab.id;
   };

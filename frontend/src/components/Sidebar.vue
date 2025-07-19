@@ -160,32 +160,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useTabsStore } from '../stores/tabs';
 import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
-import { History } from '../types';
-
-interface Request {
-  id: string;
-  name: string;
-  method: string;
-  url: string;
-  parentId?: string;
-}
-
-interface FolderType {
-  id: string;
-  name: string;
-  parentId?: string;
-  isExpanded: boolean;
-}
-
-interface Collection {
-  id: string;
-  name: string;
-  requests: Request[];
-  folders: FolderType[];
-}
+import { Collection, Folder as FolderType, History, Request } from '../types';
 
 interface SidebarProps {
   collections: Collection[];
@@ -199,12 +178,17 @@ const emit = defineEmits([
     'select-history',
     'create-collection',
     'update-collection',
+    'rename-collection',
+    'delete-collection',
+    'delete-request',
+    'add-folder',
 ]);
 
 const activeTab = ref<'collections' | 'history'>('collections');
 const expandedCollections = ref<Set<string>>(new Set());
 const expandedFolders = ref<Set<string>>(new Set());
 const openDropdown = ref<string | null>(null);
+const tabsStore = useTabsStore();
 
 const setOpenDropdown = (value: string | null) => {
   openDropdown.value = value;
@@ -246,13 +230,18 @@ const handleDropdownAction = (action: string, collectionId: string) => {
   
   switch (action) {
     case 'edit':
-      console.log('Edit collection:', collectionId);
+      {
+        const collection = props.collections.find(c => c.id === collectionId);
+        if (collection) {
+          emit('rename-collection', collection);
+        }
+      }
       break;
     case 'addFolder':
-      console.log('Add subfolder to collection:', collectionId);
+      emit('add-folder', collectionId);
       break;
     case 'newRequest':
-      console.log('Add new request to collection:', collectionId);
+      tabsStore.handleNewTab(collectionId);
       break;
     case 'duplicate':
       console.log('Duplicate collection:', collectionId);
@@ -264,7 +253,12 @@ const handleDropdownAction = (action: string, collectionId: string) => {
       console.log('Share collection:', collectionId);
       break;
     case 'delete':
-      console.log('Delete collection:', collectionId);
+      {
+        const collection = props.collections.find(c => c.id === collectionId);
+        if (collection) {
+          emit('delete-collection', collection);
+        }
+      }
       break;
   }
 };
@@ -283,12 +277,18 @@ const handleRequestDropdownAction = (action: string, requestId: string) => {
       console.log('Share request:', requestId);
       break;
     case 'delete':
-      console.log('Delete request:', requestId);
+      {
+        const collection = props.collections.find(c => c.id === openDropdown.value?.split('-')[0]);
+        const request = collection?.requests.find(r => r.id === requestId);
+        if (collection && request) {
+          emit('delete-request', { collectionId: collection.id, requestId: request.id, requestName: request.name });
+        }
+      }
       break;
   }
 };
 
-const handleFolderDropdownAction = (action: string, folderId: string) => {
+const handleFolderDropdownAction = (action: string, folderId: string, collectionId: string) => {
   openDropdown.value = null;
   
   switch (action) {
@@ -299,7 +299,7 @@ const handleFolderDropdownAction = (action: string, folderId: string) => {
       console.log('Add subfolder to folder:', folderId);
       break;
     case 'newRequest':
-      console.log('Add new request to folder:', folderId);
+      tabsStore.handleNewTab(collectionId, folderId);
       break;
     case 'duplicate':
       console.log('Duplicate folder:', folderId);
