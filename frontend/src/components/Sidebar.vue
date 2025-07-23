@@ -1,0 +1,312 @@
+<template>
+  <div class="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+    <!-- Header -->
+    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center space-x-1 mb-4">
+        <img src="/logo-small.png" alt="Logo" class="w-6 h-6" />
+        <h1 class="text-lg font-bold text-gray-800 dark:text-white">HTTPRest<span class="font-normal">.dev</span></h1>
+      </div>
+      
+      <!-- Tabs -->
+      <div class="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+        <button
+          @click="activeTab = 'collections'"
+          :class="[`flex-1 flex items-center justify-center space-x-2 px-3 py-2 rounded-md text-xs font-medium transition-colors`, {
+            'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm': activeTab === 'collections',
+            'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white': activeTab !== 'collections'
+          }]"
+        >
+          <Folder class="w-4 h-4" />
+          <span>Collections</span>
+        </button>
+        <button
+          @click="activeTab = 'history'"
+          :class="[`flex-1 flex items-center justify-center space-x-2 px-3 py-2 rounded-md text-xs font-medium transition-colors`, {
+            'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm': activeTab === 'history',
+            'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white': activeTab !== 'history'
+          }]"
+        >
+          <HistoryIcon class="w-4 h-4" />
+          <span>History</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="flex-1 overflow-y-auto">
+      <div v-if="activeTab === 'collections'" class="p-4">
+        <button
+          @click="emit('create-collection')"
+          class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors mb-4"
+        >
+          <Plus class="w-4 h-4" />
+          <span>New Collection</span>
+        </button>
+        
+        <div class="space-y-2">
+          <div v-for="collection in collections" :key="collection.id" class="border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div class="flex items-center group">
+              <button
+                @click="toggleCollection(collection.id)"
+                class="flex-1 flex items-center space-x-2 px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 rounded-l-lg transition-colors"
+              >
+                <ChevronDown v-if="expandedCollections.has(collection.id)" class="w-4 h-4 text-gray-500" />
+                <ChevronRight v-else class="w-4 h-4 text-gray-500" />
+                <Folder class="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                <span class="text-xs font-medium text-gray-800 dark:text-white">{{ collection.name }}</span>
+              </button>
+              
+              <div class="relative">
+                <button
+                  @click.stop="setOpenDropdown(openDropdown === collection.id ? null : collection.id)"
+                  class="opacity-0 group-hover:opacity-100 p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-r-lg transition-all"
+                >
+                  <MoreVertical class="w-4 h-4" />
+                </button>
+                
+                <div v-if="openDropdown === collection.id" class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                  <div class="py-1">
+                    <button
+                      @click="handleDropdownAction('edit', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Edit2 class="w-4 h-4" />
+                      <span>Edit Collection</span>
+                    </button>
+                    
+                    <div class="border-t border-gray-100 my-1" />
+                    
+                    <button
+                      @click="handleDropdownAction('addFolder', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <FolderPlus class="w-4 h-4" />
+                      <span>Add Subfolder</span>
+                    </button>
+                    
+                    <button
+                      @click="handleDropdownAction('newRequest', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <FileText class="w-4 h-4" />
+                      <span>Add Request</span>
+                    </button>
+                    
+                    <div class="border-t border-gray-100 my-1" />
+                    
+                    <button
+                      @click="handleDropdownAction('duplicate', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Copy class="w-4 h-4" />
+                      <span>Duplicate</span>
+                    </button>
+                    
+                    <button
+                      @click="handleDropdownAction('export', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Download class="w-4 h-4" />
+                      <span>Export</span>
+                    </button>
+                    
+                    <button
+                      @click="handleDropdownAction('share', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <Share2 class="w-4 h-4" />
+                      <span>Share Collection</span>
+                    </button>
+                    
+                    <div class="border-t border-gray-100 my-1" />
+                    
+                    <button
+                      @click="handleDropdownAction('delete', collection.id)"
+                      class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                      <span>Delete Collection</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div v-if="expandedCollections.has(collection.id)" class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+              <!-- Root level folders -->
+              <TreeItem v-for="folder in collection.folders.filter(f => f.parentId === undefined)" :key="folder.id" :item="folder" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" />
+              
+              <!-- Root level requests -->
+              <TreeItem v-for="request in collection.requests.filter(r => r.parentId === undefined)" :key="request.id" :item="request" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-else class="p-4">
+        <HistoryComponent :history="history" @select-history="emit('select-history', $event)" />
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+      <button class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <Settings class="w-4 h-4" />
+        <span>Settings</span>
+      </button>
+    </div>
+    <div v-if="openDropdown" class="fixed inset-0 z-40" @click="openDropdown = null" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useTabsStore } from '../stores/tabs';
+import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
+import TreeItem from './TreeItem.vue';
+import HistoryComponent from './History.vue';
+import { Collection, Folder as FolderType, History, Request } from '../types';
+
+interface SidebarProps {
+  collections: Collection[];
+  history: History[];
+}
+
+const props = defineProps<SidebarProps>();
+
+const emit = defineEmits([
+    'select-request',
+    'select-history',
+    'create-collection',
+    'update-collection',
+    'rename-collection',
+    'delete-collection',
+    'delete-request',
+    'add-folder',
+]);
+
+const activeTab = ref<'collections' | 'history'>('collections');
+const expandedCollections = ref<Set<string>>(new Set());
+const expandedFolders = ref<Set<string>>(new Set());
+const openDropdown = ref<string | null>(null);
+const tabsStore = useTabsStore();
+
+const setOpenDropdown = (value: string | null) => {
+  openDropdown.value = value;
+};
+
+const toggleCollection = (collectionId: string) => {
+  const newExpanded = new Set(expandedCollections.value);
+  if (newExpanded.has(collectionId)) {
+    newExpanded.delete(collectionId);
+  } else {
+    newExpanded.add(collectionId);
+  }
+  expandedCollections.value = newExpanded;
+};
+
+const toggleFolder = (folderId: string) => {
+  const newExpanded = new Set(expandedFolders.value);
+  if (newExpanded.has(folderId)) {
+    newExpanded.delete(folderId);
+  } else {
+    newExpanded.add(folderId);
+  }
+  expandedFolders.value = newExpanded;
+};
+
+const getMethodColor = (method: string) => {
+  switch (method.toUpperCase()) {
+    case 'GET': return 'text-green-600';
+    case 'POST': return 'text-blue-600';
+    case 'PUT': return 'text-yellow-600';
+    case 'DELETE': return 'text-red-600';
+    case 'PATCH': return 'text-purple-600';
+    default: return 'text-gray-600';
+  }
+};
+
+const handleDropdownAction = (action: string, collectionId: string) => {
+  openDropdown.value = null;
+  
+  switch (action) {
+    case 'edit':
+      {
+        const collection = props.collections.find(c => c.id === collectionId);
+        if (collection) {
+          emit('rename-collection', collection);
+        }
+      }
+      break;
+    case 'addFolder':
+      emit('add-folder', collectionId);
+      break;
+    case 'newRequest':
+      tabsStore.handleNewTab(collectionId);
+      break;
+    case 'duplicate':
+      console.log('Duplicate collection:', collectionId);
+      break;
+    case 'export':
+      console.log('Export collection:', collectionId);
+      break;
+    case 'share':
+      console.log('Share collection:', collectionId);
+      break;
+    case 'delete':
+      {
+        const collection = props.collections.find(c => c.id === collectionId);
+        if (collection) {
+          emit('delete-collection', collection);
+        }
+      }
+      break;
+  }
+};
+
+const handleRequestDropdownAction = (action: string, requestId: string) => {
+  openDropdown.value = null;
+  
+  switch (action) {
+    case 'edit':
+      console.log('Edit request:', requestId);
+      break;
+    case 'duplicate':
+      console.log('Duplicate request:', requestId);
+      break;
+    case 'share':
+      console.log('Share request:', requestId);
+      break;
+    case 'delete':
+      {
+        const collection = props.collections.find(c => c.id === openDropdown.value?.split('-')[0]);
+        const request = collection?.requests.find(r => r.id === requestId);
+        if (collection && request) {
+          emit('delete-request', { collectionId: collection.id, requestId: request.id, requestName: request.name });
+        }
+      }
+      break;
+  }
+};
+
+const handleFolderDropdownAction = (action: string, folderId: string, collectionId: string) => {
+  openDropdown.value = null;
+  
+  switch (action) {
+    case 'edit':
+      console.log('Edit folder:', folderId);
+      break;
+    case 'addFolder':
+      console.log('Add subfolder to folder:', folderId);
+      break;
+    case 'newRequest':
+      tabsStore.handleNewTab(collectionId, folderId);
+      break;
+    case 'duplicate':
+      console.log('Duplicate folder:', folderId);
+      break;
+    case 'delete':
+      console.log('Delete folder:', folderId);
+      break;
+  }
+};
+</script>
