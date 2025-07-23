@@ -69,6 +69,12 @@ export const useTabsStore = defineStore('tabs', () => {
     activeTabId.value = newTab.id;
   };
 
+  const updateTabName = (requestId: string, newName: string) => {
+    tabs.value = tabs.value.map(tab =>
+      tab.requestId === requestId ? { ...tab, name: newName } : tab
+    );
+  };
+
   return {
     tabs,
     activeTabId,
@@ -77,5 +83,6 @@ export const useTabsStore = defineStore('tabs', () => {
     handleNewTab,
     handleTabClose,
     handleSelectRequest,
+    updateTabName,
   };
 });

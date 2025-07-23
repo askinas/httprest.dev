@@ -70,11 +70,17 @@ export const useCollectionStore = defineStore('collections', () => {
     await fetchCollections();
   };
 
+  const renameFolder = async (collectionId: string, folderId: string, name: string) => {
+    await dbUpdateFolder(collectionId, folderId, { name });
+    await fetchCollections();
+  };
+
   return {
     collections,
     fetchCollections,
     createCollection,
     renameCollection,
+    renameFolder,
     deleteCollection,
     addRequestToCollection,
     updateRequestInCollection,
@@ -82,5 +88,6 @@ export const useCollectionStore = defineStore('collections', () => {
     addFolderToCollection,
     updateFolderInCollection,
     deleteFolderFromCollection,
+    renameRequest: updateRequestInCollection,
   };
 });

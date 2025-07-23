@@ -39,7 +39,7 @@
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 <Edit2 class="w-3 h-3" />
-                <span>Edit</span>
+                <span>Rename</span>
               </button>
               
               <button
@@ -90,27 +90,29 @@
     
     <div v-if="isExpanded && (childFolders.length > 0 || childRequests.length > 0)">
         <template v-for="childFolder in childFolders" :key="childFolder.id">
-          <TreeItem 
-              :item="childFolder" 
-              :collection="collection" 
-              :level="level + 1" 
+          <TreeItem
+              :item="childFolder"
+              :collection="collection"
+              :level="level + 1"
               @select-request="emit('select-request', $event)"
               @folder-dropdown-action="handleFolderDropdownAction"
               @request-dropdown-action="handleRequestDropdownAction"
               @toggle-folder="handleFolderToggle"
               :expanded-folders="expandedFolders"
+              :is-modal-open="isModalOpen"
             />
         </template>
         <template v-for="request in childRequests" :key="request.id">
-          <TreeItem 
-              :item="request" 
-              :collection="collection" 
-              :level="level + 1" 
+          <TreeItem
+              :item="request"
+              :collection="collection"
+              :level="level + 1"
               @select-request="emit('select-request', $event)"
               @folder-dropdown-action="handleFolderDropdownAction"
               @request-dropdown-action="handleRequestDropdownAction"
               @toggle-folder="handleFolderToggle"
               :expanded-folders="expandedFolders"
+              :is-modal-open="isModalOpen"
             />
         </template>
     </div>
@@ -145,7 +147,7 @@
             class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             <Edit2 class="w-3 h-3" />
-            <span>Edit</span>
+            <span>Rename</span>
           </button>
           
           <button
@@ -189,6 +191,7 @@ interface TreeItemProps {
   collection: Collection;
   level: number;
   expandedFolders: Set<string>;
+  isModalOpen: boolean;
 }
 
 const props = defineProps<TreeItemProps>();
@@ -206,7 +209,9 @@ const paddingLeft = computed(() => `${(props.level + 1) * 16}px`);
 const openDropdown = ref<string | null>(null);
 
 const closeDropdown = () => {
-  openDropdown.value = null;
+  if (!props.isModalOpen) {
+    openDropdown.value = null;
+  }
 };
 
 const vClickOutside = {

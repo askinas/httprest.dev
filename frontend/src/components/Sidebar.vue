@@ -71,7 +71,7 @@
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
                       <Edit2 class="w-4 h-4" />
-                      <span>Edit Collection</span>
+                      <span>Rename Collection</span>
                     </button>
                     
                     <div class="border-t border-gray-100 my-1" />
@@ -134,10 +134,10 @@
             
             <div v-if="expandedCollections.has(collection.id)" class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
               <!-- Root level folders -->
-              <TreeItem v-for="folder in collection.folders.filter(f => f.parentId === undefined)" :key="folder.id" :item="folder" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" />
+              <TreeItem v-for="folder in collection.folders.filter(f => f.parentId === undefined)" :key="folder.id" :item="folder" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" :is-modal-open="isModalOpen" />
               
               <!-- Root level requests -->
-              <TreeItem v-for="request in collection.requests.filter(r => r.parentId === undefined)" :key="request.id" :item="request" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" />
+              <TreeItem v-for="request in collection.requests.filter(r => r.parentId === undefined)" :key="request.id" :item="request" :collection="collection" :level="0" @select-request="emit('select-request', $event)" @folder-dropdown-action="handleFolderDropdownAction" @request-dropdown-action="handleRequestDropdownAction" @toggle-folder="toggleFolder" :expanded-folders="expandedFolders" :is-modal-open="isModalOpen" />
             </div>
           </div>
         </div>
@@ -155,15 +155,31 @@
       </button>
     </div>
     <div v-if="openDropdown" class="fixed inset-0 z-40" @click="openDropdown = null" />
+    
+    <RenameFolderModal
+      v-if="isRenameFolderModalOpen"
+      :folder-name="folderToRename?.name || ''"
+      @close="closeRenameFolderModal"
+      @rename="handleRenameFolder"
+    />
+
+    <RenameRequestModal
+      v-if="isRenameRequestModalOpen"
+      :request-name="requestToRename?.name || ''"
+      @close="closeRenameRequestModal"
+      @rename="handleRenameRequest"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useTabsStore } from '../stores/tabs';
 import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
+import RenameFolderModal from './modals/RenameFolderModal.vue';
+import RenameRequestModal from './modals/RenameRequestModal.vue';
 import { Collection, Folder as FolderType, History, Request } from '../types';
 
 interface SidebarProps {
@@ -179,6 +195,8 @@ const emit = defineEmits([
     'create-collection',
     'update-collection',
     'rename-collection',
+    'rename-folder',
+    'rename-request',
     'delete-collection',
     'delete-request',
     'add-folder',
@@ -189,6 +207,13 @@ const expandedCollections = ref<Set<string>>(new Set());
 const expandedFolders = ref<Set<string>>(new Set());
 const openDropdown = ref<string | null>(null);
 const tabsStore = useTabsStore();
+
+const isRenameFolderModalOpen = ref(false);
+const folderToRename = ref<FolderType | null>(null);
+const isRenameRequestModalOpen = ref(false);
+const requestToRename = ref<Request | null>(null);
+
+const isModalOpen = computed(() => isRenameFolderModalOpen.value || isRenameRequestModalOpen.value);
 
 const setOpenDropdown = (value: string | null) => {
   openDropdown.value = value;
@@ -268,7 +293,16 @@ const handleRequestDropdownAction = (action: string, requestId: string) => {
   
   switch (action) {
     case 'edit':
-      console.log('Edit request:', requestId);
+      {
+        for (const collection of props.collections) {
+          const request = collection.requests.find(r => r.id === requestId);
+          if (request) {
+            requestToRename.value = { ...request, collectionId: collection.id };
+            isRenameRequestModalOpen.value = true;
+            break;
+          }
+        }
+      }
       break;
     case 'duplicate':
       console.log('Duplicate request:', requestId);
@@ -293,7 +327,14 @@ const handleFolderDropdownAction = (action: string, folderId: string, collection
   
   switch (action) {
     case 'edit':
-      console.log('Edit folder:', folderId);
+      {
+        const collection = props.collections.find(c => c.id === collectionId);
+        const folder = collection?.folders.find(f => f.id === folderId);
+        if (folder) {
+          folderToRename.value = folder;
+          isRenameFolderModalOpen.value = true;
+        }
+      }
       break;
     case 'addFolder':
       console.log('Add subfolder to folder:', folderId);
@@ -308,5 +349,29 @@ const handleFolderDropdownAction = (action: string, folderId: string, collection
       console.log('Delete folder:', folderId);
       break;
   }
+};
+
+const closeRenameFolderModal = () => {
+  isRenameFolderModalOpen.value = false;
+  folderToRename.value = null;
+};
+
+const handleRenameFolder = (newName: string) => {
+  if (folderToRename.value) {
+    emit('rename-folder', { ...folderToRename.value, name: newName });
+  }
+  closeRenameFolderModal();
+};
+
+const closeRenameRequestModal = () => {
+  isRenameRequestModalOpen.value = false;
+  requestToRename.value = null;
+};
+
+const handleRenameRequest = (newName: string) => {
+  if (requestToRename.value) {
+    emit('rename-request', { ...requestToRename.value, name: newName });
+  }
+  closeRenameRequestModal();
 };
 </script>

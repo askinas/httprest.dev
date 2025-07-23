@@ -9,6 +9,8 @@
             @update-collection="handleUpdateCollection"
             @rename-collection="openRenameCollectionModal"
             @delete-collection="openDeleteCollectionModal"
+            @rename-folder="openRenameFolderModal"
+            @rename-request="openRenameRequestModal"
             @delete-request="openDeleteRequestModal"
             @add-folder="openAddFolderModal"
           />
@@ -101,6 +103,18 @@
                        @close="isAddFolderModalOpen = false"
                        @add="handleAddFolder"
                      />
+                     <RenameFolderModal
+                       v-if="isRenameFolderModalOpen && folderToRename"
+                       :folder-name="folderToRename.name"
+                       @close="isRenameFolderModalOpen = false"
+                       @rename="handleRenameFolder"
+                     />
+                     <RenameRequestModal
+                       v-if="isRenameRequestModalOpen && requestToRename"
+                       :request-name="requestToRename.name"
+                       @close="isRenameRequestModalOpen = false"
+                       @rename="handleRenameRequest"
+                     />
                    </div>
                  </template>
 
@@ -124,7 +138,9 @@ import RenameCollectionModal from './components/modals/RenameCollectionModal.vue
 import DeleteCollectionModal from './components/modals/DeleteCollectionModal.vue';
 import DeleteRequestModal from './components/modals/DeleteRequestModal.vue';
 import AddFolderModal from './components/modals/AddFolderModal.vue';
-import { Tab, Collection, Request, ResponseData, User, History } from './types';
+import RenameFolderModal from './components/modals/RenameFolderModal.vue';
+import RenameRequestModal from './components/modals/RenameRequestModal.vue';
+import { Tab, Collection, Folder, Request, ResponseData, User, History } from './types';
 
     const environmentStore = useEnvironmentStore();
     const { environments, activeEnvironment } = storeToRefs(environmentStore);
@@ -154,7 +170,11 @@ import { Tab, Collection, Request, ResponseData, User, History } from './types';
     const isDeleteCollectionModalOpen = ref(false);
     const isDeleteRequestModalOpen = ref(false);
     const isAddFolderModalOpen = ref(false);
+    const isRenameFolderModalOpen = ref(false);
+    const isRenameRequestModalOpen = ref(false);
     const collectionToRename = ref<Collection | null>(null);
+    const folderToRename = ref<Folder | null>(null);
+    const requestToRename = ref<Request | null>(null);
     const collectionToDelete = ref<Collection | null>(null);
     const requestToDelete = ref<{ collectionId: string, requestId: string, requestName: string } | null>(null);
     const collectionToAddTo = ref<string | null>(null);
@@ -317,6 +337,33 @@ const handleRenameCollection = async (newName: string) => {
     await collectionStore.renameCollection(collectionToRename.value.id, newName);
     isRenameCollectionModalOpen.value = false;
     collectionToRename.value = null;
+  }
+};
+
+const openRenameFolderModal = (folder: Folder) => {
+  folderToRename.value = folder;
+  isRenameFolderModalOpen.value = true;
+};
+
+const handleRenameFolder = async (newName: string) => {
+  if (folderToRename.value) {
+    await collectionStore.renameFolder(folderToRename.value.collectionId, folderToRename.value.id, newName);
+    isRenameFolderModalOpen.value = false;
+    folderToRename.value = null;
+  }
+};
+
+const openRenameRequestModal = (request: Request) => {
+  requestToRename.value = request;
+  isRenameRequestModalOpen.value = true;
+};
+
+const handleRenameRequest = async (newName: string) => {
+  if (requestToRename.value) {
+    await collectionStore.renameRequest(requestToRename.value.collectionId, requestToRename.value.id, { name: newName });
+    tabsStore.updateTabName(requestToRename.value.id, newName);
+    isRenameRequestModalOpen.value = false;
+    requestToRename.value = null;
   }
 };
 
