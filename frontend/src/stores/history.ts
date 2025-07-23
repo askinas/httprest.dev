@@ -10,9 +10,9 @@ export const useHistoryStore = defineStore('history', () => {
     history.value = await getHistory();
   };
 
-  const addHistory = async (item: Omit<History, 'id' | 'timestamp'>) => {
+  const addHistory = async (item: Omit<History, 'id' | 'timestamp' | 'count'>) => {
     const plainItem = JSON.parse(JSON.stringify(item));
-    const newHistoryItem: Omit<History, 'id'> = {
+    const newHistoryItem: Omit<History, 'id' | 'count'> = {
       ...plainItem,
       timestamp: Date.now(),
     };

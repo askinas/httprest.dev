@@ -108,4 +108,5 @@ export interface User {
 
 export interface History extends Tab {
   timestamp: number;
+  count: number;
 }

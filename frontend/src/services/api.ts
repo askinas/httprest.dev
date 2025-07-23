@@ -1,5 +1,6 @@
 import { Tab, UrlEncodedFormEntry, FormDataEntry } from '../types';
 import { useEnvironmentStore } from '../stores/environment';
+import { useUIStore } from '../stores/ui';
 import { storeToRefs } from 'pinia';
 
 const fileToBase64 = (file: File): Promise<string> =>
@@ -13,9 +14,10 @@ const fileToBase64 = (file: File): Promise<string> =>
 
 export const apiClient = {
   sendRequest: async (request: Tab) => {
-
     const environmentStore = useEnvironmentStore();
     const { activeEnvironment } = storeToRefs(environmentStore);
+    const uiStore = useUIStore();
+    const { isOnline } = storeToRefs(uiStore);
 
     const resolveVariables = (input: string) => {
       if (!activeEnvironment.value) return input;
@@ -100,26 +102,58 @@ export const apiClient = {
         break;
     }
   
-    const proxyRequestBody = {
-      method: request.method,
-      url,
-      headers,
-      body,
-    };
+    if (isOnline.value) {
+      const proxyRequestBody = {
+        method: request.method,
+        url,
+        headers,
+        body,
+      };
 
-    const response = await fetch('https://rjped6vakm3mfmkhkysz2tjmqa0wsqhb.lambda-url.us-east-1.on.aws', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(proxyRequestBody),
-    });
-    
-    if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Proxy request failed: ${response.status} ${response.statusText} - ${errorText}`);
+      const response = await fetch('https://rjped6vakm3mfmkhkysz2tjmqa0wsqhb.lambda-url.us-east-1.on.aws', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(proxyRequestBody),
+      });
+      
+      if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Proxy request failed: ${response.status} ${response.statusText} - ${errorText}`);
+      }
+
+      return response.json();
+    } else {
+      // Offline mode
+      const startTime = Date.now();
+      
+      const fetchOptions: RequestInit = {
+        method: request.method,
+        headers,
+      };
+
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        fetchOptions.body = body;
+      }
+
+      const response = await fetch(url, fetchOptions);
+      const endTime = Date.now();
+
+      const responseBody = await response.text();
+      const responseHeaders: Record<string, string> = {};
+      response.headers.forEach((value, key) => {
+        responseHeaders[key] = value;
+      });
+
+      return {
+        status: response.status,
+        statusText: response.statusText,
+        headers: responseHeaders,
+        body: responseBody,
+        time: endTime - startTime,
+        size: new Blob([responseBody]).size,
+      };
     }
-
-    return response.json();
   },
 };

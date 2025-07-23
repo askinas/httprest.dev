@@ -8,9 +8,9 @@ export class DB extends Dexie {
 
   constructor() {
     super('HTTPRestDev');
-    this.version(1).stores({
+    this.version(2).stores({
       environments: '++id, name',
-      history: 'id, timestamp',
+      history: 'id, timestamp, method, url, body, count',
       collections: '++id, name',
     });
   }
@@ -35,11 +35,28 @@ export const deleteEnvironment = (id: string) => {
 
 // History
 export const getHistory = () => db.history.orderBy('timestamp').reverse().toArray();
-export const addHistory = (history: Omit<History, 'id'>) => {
-  const newId = crypto.randomUUID();
-  const newHistory = { ...history, id: newId };
-  return db.history.add(newHistory);
+
+export const addHistory = async (history: Omit<History, 'id' | 'count'>) => {
+  const existing = await db.history
+    .where({
+      method: history.method,
+      url: history.url,
+      body: history.body,
+    })
+    .first();
+
+  if (existing) {
+    return db.history.update(existing.id, {
+      timestamp: Date.now(),
+      count: (existing.count || 1) + 1,
+    });
+  } else {
+    const newId = crypto.randomUUID();
+    const newHistory = { ...history, id: newId, count: 1 };
+    return db.history.add(newHistory);
+  }
 };
+
 export const clearHistory = () => db.history.clear();
 
 // Collections

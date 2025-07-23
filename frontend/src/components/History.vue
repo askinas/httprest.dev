@@ -20,6 +20,7 @@
           }"
         >{{ item.method }}</span>
         <span class="text-sm truncate">{{ item.name }}</span>
+        <span v-if="item.count > 1" class="text-xs text-gray-400">({{ item.count }})</span>
       </li>
     </ul>
   </div>

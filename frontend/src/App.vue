@@ -110,6 +110,7 @@ import { useEnvironmentStore } from './stores/environment';
 import { useHistoryStore } from './stores/history';
 import { useTabsStore } from './stores/tabs';
 import { useCollectionStore } from './stores/collection';
+import { useUIStore } from './stores/ui';
 import { storeToRefs } from 'pinia';
 import { apiClient } from './services/api';
 import Sidebar from './components/Sidebar.vue';
@@ -133,6 +134,7 @@ import { Tab, Collection, Request, ResponseData, User, History } from './types';
     const { tabs, activeTabId, activeTab } = storeToRefs(tabsStore);
     const collectionStore = useCollectionStore();
     const { collections } = storeToRefs(collectionStore);
+    const uiStore = useUIStore();
     
     onMounted(async () => {
       await environmentStore.fetchEnvironments();

@@ -80,6 +80,26 @@
         <Moon v-else class="w-4 h-4" />
       </button>
 
+      <!-- Offline/Online Toggle -->
+      <div class="relative group flex items-center">
+        <button
+          @click="uiStore.toggleOnlineMode"
+          class="p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          :title="isOnline ? 'Switch to offline mode' : 'Switch to online mode'"
+        >
+          <Wifi v-if="isOnline" class="w-4 h-4 text-green-500" />
+          <WifiOff v-else class="w-4 h-4 text-gray-500" />
+        </button>
+        <span class="text-xs font-medium" :class="isOnline ? 'text-green-500' : 'text-gray-500'">
+          {{ isOnline ? 'Online' : 'Offline' }}
+        </span>
+        <div class="absolute right-0 top-full mt-2 w-64 bg-gray-800 text-white text-xs rounded-lg p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+          <p v-if="!isOnline"><b>Offline Mode:</b> Unlimited requests, executed in-browser. But you may encounter CORS issues if the endpoint you hit has COSR setting. You can set "Access-Control-Allow-Origin:*" in your endpoint or switch to online mode to bypass CORS.</p>
+          <p v-else><b>Online Mode:</b> Bypasses CORS via proxy, use this mode if you face CORS issues, you will have limited requests, only use online mode if you face CORS issues.</p>
+          <div class="absolute top-[-4px] right-2 w-2 h-2 bg-gray-800 transform rotate-45"></div>
+        </div>
+      </div>
+
       <!-- Profile -->
       <div class="relative">
         <button
@@ -201,8 +221,13 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { ChevronDown, Plus, Edit2, Trash2, User, Settings, LogOut, Moon, Sun } from 'lucide-vue-next';
+import { storeToRefs } from 'pinia';
+import { useUIStore } from '../stores/ui';
+import { ChevronDown, Plus, Edit2, Trash2, User, Settings, LogOut, Moon, Sun, Wifi, WifiOff } from 'lucide-vue-next';
 import { Environment, User as UserType } from '../types';
+
+const uiStore = useUIStore();
+const { isOnline } = storeToRefs(uiStore);
 
 interface NavbarProps {
   environments: Environment[];
