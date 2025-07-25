@@ -35,13 +35,26 @@
     <!-- Content -->
     <div class="flex-1 overflow-y-auto">
       <div v-if="activeTab === 'collections'" class="p-4">
-        <button
-          @click="emit('create-collection')"
-          class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors mb-4"
-        >
-          <Plus class="w-4 h-4" />
-          <span>New Collection</span>
-        </button>
+        <div class="flex space-x-2 mb-4">
+          <button
+            @click="emit('create-collection')"
+            class="flex-1 flex items-center justify-start space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            <Plus class="w-4 h-4" />
+            <span>New Collection</span>
+          </button>
+          <div class="relative group">
+            <button
+              @click="emit('import-collection')"
+              class="flex items-center justify-center p-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            >
+              <Upload class="w-4 h-4" />
+            </button>
+            <div class="absolute z-50 right-0 bottom-0 mr-2 w-max bg-gray-800 text-white text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              Import Collections
+            </div>
+          </div>
+        </div>
         
         <div class="space-y-2">
           <div v-for="collection in collections" :key="collection.id" class="border border-gray-200 dark:border-gray-700 rounded-lg">
@@ -64,7 +77,7 @@
                   <MoreVertical class="w-4 h-4" />
                 </button>
                 
-                <div v-if="openDropdown === collection.id" class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                <div v-if="openDropdown === collection.id" class="absolute left-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
                   <div class="py-1">
                     <button
                       @click="handleDropdownAction('edit', collection.id)"
@@ -175,7 +188,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useTabsStore } from '../stores/tabs';
-import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download } from 'lucide-vue-next';
+import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download, Upload } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
 import RenameFolderModal from './modals/RenameFolderModal.vue';
@@ -193,6 +206,7 @@ const emit = defineEmits([
     'select-request',
     'select-history',
     'create-collection',
+    'import-collection',
     'update-collection',
     'rename-collection',
     'rename-folder',

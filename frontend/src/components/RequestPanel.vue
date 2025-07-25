@@ -344,7 +344,7 @@
           </label>
           <textarea
             :value="body"
-            @input="(e) => emit('body-change', (e.target as HTMLTextAreaElement).value)"
+            @input="(e) => emit('body-change', { type: 'raw', data: (e.target as HTMLTextAreaElement).value })"
             placeholder='{
   "key": "value"
 }'
@@ -361,7 +361,14 @@
           <textarea
             :value="preScript"
             @input="(e) => emit('pre-script-change', (e.target as HTMLTextAreaElement).value)"
-            placeholder="// This script will be executed before the request is sent\n// You can set variables, modify headers, etc.\n\npm.globals.set(\'timestamp\'), Date.now());\npm.request.headers.add({\n  key: \'X-Timestamp\',\n  value: pm.globals.get(\'timestamp\')\n});"
+            placeholder="// This script will be executed before the request is sent
+// You can set variables, modify headers, etc.
+            
+pm.globals.set('timestamp'), Date.now());
+pm.request.headers.add({
+  key: 'X-Timestamp',
+  value: pm.globals.get('timestamp')
+  });"
             rows="10"
             class="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs"
           />
@@ -375,7 +382,16 @@
           <textarea
             :value="postScript"
             @input="(e) => emit('post-script-change', (e.target as HTMLTextAreaElement).value)"
-            placeholder="// This script will be executed after the response is received\n// You can run tests, set variables, etc.\n\npm.test('Status code is 200', function () {\n  pm.response.to.have.status(200);\n});\n\npm.test('Response time is less than 200ms', function () {\n  pm.expect(pm.response.responseTime).to.be.below(200);\n});"
+            placeholder="// This script will be executed after the response is received
+// You can run tests, set variables, etc.
+
+pm.test('Status code is 200', function () {
+  pm.response.to.have.status(200);
+});
+  
+pm.test('Response time is less than 200ms', function () {
+  pm.expect(pm.response.responseTime).to.be.below(200);
+});"
             rows="10"
             class="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-xs"
           />

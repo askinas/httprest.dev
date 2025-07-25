@@ -112,7 +112,6 @@ pub(crate) async fn function_handler(event: Request) -> Result<Response<Body>, E
     let resp = Response::builder()
         .status(StatusCode::OK)
         .header("content-type", "application/json")
-        .header("Access-Control-Allow-Origin", "*")
         .header("Access-Control-Allow-Methods", "POST, OPTIONS")
         .header("Access-Control-Allow-Headers", "Content-Type")
         .body(json_response.into())

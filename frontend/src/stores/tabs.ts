@@ -36,9 +36,18 @@ export const useTabsStore = defineStore('tabs', () => {
   const activeTab = computed(() => tabs.value.find(tab => tab.id === activeTabId.value) || tabs.value[0]);
 
   const updateActiveTab = (updates: Partial<Tab>) => {
+    // Filter out undefined values to prevent prop validation errors
+    const filteredUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([_, value]) => value !== undefined)
+    ) as Partial<Tab>;
+    
+    if (Object.keys(filteredUpdates).length === 0) {
+      return;
+    }
+    
     tabs.value = tabs.value.map(tab =>
       tab.id === activeTabId.value
-        ? { ...tab, ...updates, isDirty: true }
+        ? { ...tab, ...filteredUpdates, isDirty: true }
         : tab
     );
   };

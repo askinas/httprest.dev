@@ -29,20 +29,20 @@ export const apiClient = {
       return resolved;
     };
 
-    const url = resolveVariables(request.url);
+const url = resolveVariables(request.url);
 
-/*     let resolvedBody: string | FormDataEntry[] | UrlEncodedFormEntry[] | null = null;
-    if (typeof request.body === 'string') {
-      resolvedBody = resolveVariables(request.body);
-    } else if (Array.isArray(request.body)) {
-      resolvedBody = request.body.map(entry => ({
-        ...entry,
-        key: resolveVariables(entry.key),
-        value: resolveVariables(entry.value),
-      }));
-    } else {
-      resolvedBody = request.body;
-    } */
+    const queryParams = request.params.reduce((acc, param) => {
+      if (param.enabled) {
+        acc[resolveVariables(param.key)] = resolveVariables(param.value);
+      }
+      return acc;
+    }, {} as Record<string, string>);
+
+    const queryString = Object.keys(queryParams)
+      .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(queryParams[key])}`)
+      .join('&');
+
+    const finalUrl = queryString ? `${url}?${queryString}` : url;
 
     const headers = request.headers.reduce((acc, header) => {
       if (header.enabled) {
@@ -105,12 +105,12 @@ export const apiClient = {
     if (isOnline.value) {
       const proxyRequestBody = {
         method: request.method,
-        url,
+        url: finalUrl,
         headers,
         body,
       };
 
-      const response = await fetch('https://rjped6vakm3mfmkhkysz2tjmqa0wsqhb.lambda-url.us-east-1.on.aws', {
+      const response = await fetch('https://proxy.httprest.dev', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -137,7 +137,7 @@ export const apiClient = {
         fetchOptions.body = body;
       }
 
-      const response = await fetch(url, fetchOptions);
+      const response = await fetch(finalUrl, fetchOptions);
       const endTime = Date.now();
 
       const responseBody = await response.text();
