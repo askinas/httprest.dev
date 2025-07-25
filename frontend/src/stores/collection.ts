@@ -13,6 +13,8 @@ import {
   updateFolder as dbUpdateFolder,
   deleteFolder as dbDeleteFolder,
 } from '../services/db';
+import { exportCollectionToHTTPRestFormat } from '../services/collection-export';
+import { HTTPRestCollection } from '../types/collection-export';
 
 export const useCollectionStore = defineStore('collections', () => {
   const collections = ref<Collection[]>([]);
@@ -75,6 +77,14 @@ export const useCollectionStore = defineStore('collections', () => {
     await fetchCollections();
   };
 
+  const exportCollection = async (collectionId: string): Promise<HTTPRestCollection | undefined> => {
+    const collection = collections.value.find((col) => col.id === collectionId);
+    if (collection) {
+      return await exportCollectionToHTTPRestFormat(collection);
+    }
+    return undefined;
+  };
+
   return {
     collections,
     fetchCollections,
@@ -89,5 +99,6 @@ export const useCollectionStore = defineStore('collections', () => {
     updateFolderInCollection,
     deleteFolderFromCollection,
     renameRequest: updateRequestInCollection,
+    exportCollection,
   };
 });

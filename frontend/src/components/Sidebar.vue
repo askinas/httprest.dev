@@ -77,7 +77,7 @@
                   <MoreVertical class="w-4 h-4" />
                 </button>
                 
-                <div v-if="openDropdown === collection.id" class="absolute left-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                <div v-if="openDropdown === collection.id" class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
                   <div class="py-1">
                     <button
                       @click="handleDropdownAction('edit', collection.id)"
@@ -117,10 +117,13 @@
                     
                     <button
                       @click="handleDropdownAction('export', collection.id)"
+                      :disabled="isLoading"
+                      :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
-                      <Download class="w-4 h-4" />
-                      <span>Export</span>
+                      <Loading v-if="isLoading" class="w-4 h-4 animate-spin" />
+                      <Download v-else class="w-4 h-4" />
+                      <span>{{ isLoading ? 'Exporting...' : 'Export' }}</span>
                     </button>
                     
                     <button
@@ -169,6 +172,13 @@
     </div>
     <div v-if="openDropdown" class="fixed inset-0 z-40" @click="openDropdown = null" />
     
+    <div v-if="message" :class="[
+      'fixed bottom-4 right-4 p-3 rounded-md text-white z-50',
+      message.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+    ]">
+      {{ message.text }}
+    </div>
+
     <RenameFolderModal
       v-if="isRenameFolderModalOpen"
       :folder-name="folderToRename?.name || ''"
@@ -188,7 +198,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useTabsStore } from '../stores/tabs';
-import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download, Upload } from 'lucide-vue-next';
+import { useCollectionStore } from '../stores/collection';
+import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download, Upload, Loader2 as Loading } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
 import RenameFolderModal from './modals/RenameFolderModal.vue';
@@ -221,6 +232,10 @@ const expandedCollections = ref<Set<string>>(new Set());
 const expandedFolders = ref<Set<string>>(new Set());
 const openDropdown = ref<string | null>(null);
 const tabsStore = useTabsStore();
+const collectionStore = useCollectionStore();
+
+const isLoading = ref(false);
+const message = ref<{ type: 'success' | 'error', text: string } | null>(null);
 
 const isRenameFolderModalOpen = ref(false);
 const folderToRename = ref<FolderType | null>(null);
@@ -264,7 +279,14 @@ const getMethodColor = (method: string) => {
   }
 };
 
-const handleDropdownAction = (action: string, collectionId: string) => {
+const showMessage = (type: 'success' | 'error', text: string) => {
+  message.value = { type, text };
+  setTimeout(() => {
+    message.value = null;
+  }, 3000);
+};
+
+const handleDropdownAction = async (action: string, collectionId: string) => {
   openDropdown.value = null;
   
   switch (action) {
@@ -286,7 +308,31 @@ const handleDropdownAction = (action: string, collectionId: string) => {
       console.log('Duplicate collection:', collectionId);
       break;
     case 'export':
-      console.log('Export collection:', collectionId);
+      isLoading.value = true;
+      try {
+        const exportedData = await collectionStore.exportCollection(collectionId);
+        if (exportedData) {
+          const collection = props.collections.find(c => c.id === collectionId);
+          const filename = `${collection?.name || 'collection'}-httprest-collection-v0.9.json`;
+          const blob = new Blob([JSON.stringify(exportedData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showMessage('success', 'Collection exported successfully!');
+        } else {
+          showMessage('error', 'Failed to export collection: No data found.');
+        }
+      } catch (error) {
+        console.error('Error exporting collection:', error);
+        showMessage('error', `Failed to export collection: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        isLoading.value = false;
+      }
       break;
     case 'share':
       console.log('Share collection:', collectionId);

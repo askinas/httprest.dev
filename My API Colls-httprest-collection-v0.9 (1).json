@@ -1,0 +1,109 @@
+{
+  "info": {
+    "_postman_id": "0df6eea2-06c6-426c-b48b-38284ab9dcdf",
+    "name": "My API Colls",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Sub Folder Cols",
+      "description": "Folder for Sub Folder Cols",
+      "item": [],
+      "protocolProfileBehavior": {}
+    },
+    {
+      "name": "Get Users",
+      "description": "Request for Get Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/users",
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        }
+      },
+      "protocolProfileBehavior": {}
+    },
+    {
+      "name": "Get with param",
+      "description": "Request for Get with param",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.restful-api.dev/objects",
+          "query": [
+            {
+              "key": "id",
+              "value": "3"
+            },
+            {
+              "key": "id",
+              "value": "5"
+            },
+            {
+              "key": "id",
+              "value": "10"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        }
+      },
+      "protocolProfileBehavior": {}
+    },
+    {
+      "name": "Test Post",
+      "description": "Request for Test Post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.restful-api.dev/objects",
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n   \"name\": \"Apple MacBook Pro 16\",\n   \"data\": {\n      \"year\": 2019,\n      \"price\": 1849.99,\n      \"CPU model\": \"Intel Core i9\",\n      \"Hard disk size\": \"1 TB\"\n   }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "protocolProfileBehavior": {}
+    }
+  ]
+}
