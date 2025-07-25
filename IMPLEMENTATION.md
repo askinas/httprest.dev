@@ -21,7 +21,6 @@ HTTPRest.dev is a modern, full-stack HTTP REST API client designed for developer
 - **Tailwind CSS** - Utility-first CSS framework
 - **Pinia** - State management for Vue
 - **Dexie** - IndexedDB wrapper for offline storage
-- **Highlight.js** - Syntax highlighting for responses
 
 ### Backend Endpoints
 

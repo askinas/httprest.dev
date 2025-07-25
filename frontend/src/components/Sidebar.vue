@@ -45,7 +45,7 @@
           </button>
           <div class="relative group">
             <button
-              @click="emit('import-collection')"
+              @click="isImportCollectionModalOpen = true"
               class="flex items-center justify-center p-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
               <Upload class="w-4 h-4" />
@@ -57,7 +57,9 @@
         </div>
         
         <div class="space-y-2">
-          <div v-for="collection in collections" :key="collection.id" class="border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div v-for="collection in collections" :key="collection.id"
+            :class="['border border-gray-200 dark:border-gray-700 rounded-lg', { 'flash-animation': flashingCollectionId === collection.id }]"
+          >
             <div class="flex items-center group">
               <button
                 @click="toggleCollection(collection.id)"
@@ -172,11 +174,11 @@
     </div>
     <div v-if="openDropdown" class="fixed inset-0 z-40" @click="openDropdown = null" />
     
-    <div v-if="message" :class="[
+    <div v-if="uiStore.message" :class="[
       'fixed bottom-4 right-4 p-3 rounded-md text-white z-50',
-      message.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+      uiStore.message.type === 'success' ? 'bg-green-500' : (uiStore.message.type === 'error' ? 'bg-red-500' : 'bg-blue-500')
     ]">
-      {{ message.text }}
+      {{ uiStore.message.text }}
     </div>
 
     <RenameFolderModal
@@ -192,18 +194,25 @@
       @close="closeRenameRequestModal"
       @rename="handleRenameRequest"
     />
+
+    <ImportCollectionModal
+      v-if="isImportCollectionModalOpen"
+      @close="isImportCollectionModalOpen = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue'; // Import watch
 import { useTabsStore } from '../stores/tabs';
 import { useCollectionStore } from '../stores/collection';
+import { useUIStore } from '../stores/ui'; // Import the new UI store
 import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download, Upload, Loader2 as Loading } from 'lucide-vue-next';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
 import RenameFolderModal from './modals/RenameFolderModal.vue';
 import RenameRequestModal from './modals/RenameRequestModal.vue';
+import ImportCollectionModal from './modals/ImportCollectionModal.vue';
 import { Collection, Folder as FolderType, History, Request } from '../types';
 
 interface SidebarProps {
@@ -233,16 +242,28 @@ const expandedFolders = ref<Set<string>>(new Set());
 const openDropdown = ref<string | null>(null);
 const tabsStore = useTabsStore();
 const collectionStore = useCollectionStore();
+const uiStore = useUIStore(); // Use the UI store
 
 const isLoading = ref(false);
-const message = ref<{ type: 'success' | 'error', text: string } | null>(null);
+const flashingCollectionId = ref<string | null>(null); // New ref for flashing
+
+watch(() => collectionStore.lastImportedCollectionId, (newId) => {
+  if (newId) {
+    flashingCollectionId.value = newId;
+    setTimeout(() => {
+      flashingCollectionId.value = null;
+      collectionStore.lastImportedCollectionId = null; // Reset the store value as well
+    }, 2000); // Flash for 2 seconds (adjust as needed)
+  }
+});
 
 const isRenameFolderModalOpen = ref(false);
 const folderToRename = ref<FolderType | null>(null);
 const isRenameRequestModalOpen = ref(false);
 const requestToRename = ref<Request | null>(null);
+const isImportCollectionModalOpen = ref(false);
 
-const isModalOpen = computed(() => isRenameFolderModalOpen.value || isRenameRequestModalOpen.value);
+const isModalOpen = computed(() => isRenameFolderModalOpen.value || isRenameRequestModalOpen.value || isImportCollectionModalOpen.value);
 
 const setOpenDropdown = (value: string | null) => {
   openDropdown.value = value;
@@ -279,13 +300,6 @@ const getMethodColor = (method: string) => {
   }
 };
 
-const showMessage = (type: 'success' | 'error', text: string) => {
-  message.value = { type, text };
-  setTimeout(() => {
-    message.value = null;
-  }, 3000);
-};
-
 const handleDropdownAction = async (action: string, collectionId: string) => {
   openDropdown.value = null;
   
@@ -313,7 +327,7 @@ const handleDropdownAction = async (action: string, collectionId: string) => {
         const exportedData = await collectionStore.exportCollection(collectionId);
         if (exportedData) {
           const collection = props.collections.find(c => c.id === collectionId);
-          const filename = `${collection?.name || 'collection'}-httprest-collection-v0.9.json`;
+          const filename = `${collection?.name || 'collection'}-HTTPRest-collection.json`;
           const blob = new Blob([JSON.stringify(exportedData, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -323,13 +337,13 @@ const handleDropdownAction = async (action: string, collectionId: string) => {
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showMessage('success', 'Collection exported successfully!');
+          uiStore.showMessage('success', 'Collection exported successfully!');
         } else {
-          showMessage('error', 'Failed to export collection: No data found.');
+          uiStore.showMessage('error', 'Failed to export collection: No data found.');
         }
       } catch (error) {
         console.error('Error exporting collection:', error);
-        showMessage('error', `Failed to export collection: ${error instanceof Error ? error.message : String(error)}`);
+        uiStore.showMessage('error', `Failed to export collection: ${error instanceof Error ? error.message : String(error)}`);
       } finally {
         isLoading.value = false;
       }
