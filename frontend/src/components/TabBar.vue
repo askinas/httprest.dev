@@ -4,6 +4,7 @@
       <div
         v-for="tab in tabs"
         :key="tab.id"
+        :id="`tab-${tab.id}`"
         :class="[`flex items-center space-x-2 px-3 py-2 border-r border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors min-w-0`, {
           'bg-blue-50 dark:bg-gray-700 border-b-2 border-b-blue-500': activeTabId === tab.id
         }]"
@@ -17,6 +18,7 @@
           <span v-if="tab.isDirty" class="text-orange-500 ml-1">•</span>
         </span>
         <button
+          :id="`close-tab-${tab.id}`"
           v-if="tabs.length > 1"
           @click.stop="emit('tab-close', tab.id)"
           class="p-0.5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors"
@@ -27,6 +29,7 @@
     </div>
     
     <button
+      id="new-tab-btn"
       @click="emit('new-tab')"
       class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-l border-gray-200 dark:border-gray-700"
       title="New Tab"

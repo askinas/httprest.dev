@@ -10,6 +10,7 @@
       <!-- Tabs -->
       <div class="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
         <button
+          id="collections-tab-btn"
           @click="activeTab = 'collections'"
           :class="[`flex-1 flex items-center justify-center space-x-2 px-3 py-2 rounded-md text-xs font-medium transition-colors`, {
             'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm': activeTab === 'collections',
@@ -20,6 +21,7 @@
           <span>Collections</span>
         </button>
         <button
+          id="history-tab-btn"
           @click="activeTab = 'history'"
           :class="[`flex-1 flex items-center justify-center space-x-2 px-3 py-2 rounded-md text-xs font-medium transition-colors`, {
             'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm': activeTab === 'history',
@@ -37,6 +39,7 @@
       <div v-if="activeTab === 'collections'" class="p-4">
         <div class="flex space-x-2 mb-4">
           <button
+            id="create-collection-btn"
             @click="emit('create-collection')"
             class="flex-1 flex items-center justify-start space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
@@ -45,6 +48,7 @@
           </button>
           <div class="relative group">
             <button
+              id="import-collection-btn"
               @click="isImportCollectionModalOpen = true"
               class="flex items-center justify-center p-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
@@ -62,6 +66,7 @@
           >
             <div class="flex items-center group">
               <button
+                :id="`collection-toggle-${collection.id}`"
                 @click="toggleCollection(collection.id)"
                 class="flex-1 flex items-center space-x-2 px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 rounded-l-lg transition-colors"
               >
@@ -73,6 +78,7 @@
               
               <div class="relative">
                 <button
+                  :id="`collection-options-${collection.id}`"
                   @click.stop="setOpenDropdown(openDropdown === collection.id ? null : collection.id)"
                   class="opacity-0 group-hover:opacity-100 p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-r-lg transition-all"
                 >
@@ -82,6 +88,7 @@
                 <div v-if="openDropdown === collection.id" class="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
                   <div class="py-1">
                     <button
+                      :id="`rename-collection-${collection.id}`"
                       @click="handleDropdownAction('edit', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
@@ -92,6 +99,7 @@
                     <div class="border-t border-gray-100 my-1" />
                     
                     <button
+                      :id="`add-folder-${collection.id}`"
                       @click="handleDropdownAction('addFolder', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
@@ -100,6 +108,7 @@
                     </button>
                     
                     <button
+                      :id="`add-request-${collection.id}`"
                       @click="handleDropdownAction('newRequest', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
@@ -110,6 +119,7 @@
                     <div class="border-t border-gray-100 my-1" />
                     
                     <button
+                      :id="`duplicate-collection-${collection.id}`"
                       @click="handleDropdownAction('duplicate', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
@@ -118,6 +128,7 @@
                     </button>
                     
                     <button
+                      :id="`export-collection-${collection.id}`"
                       @click="handleDropdownAction('export', collection.id)"
                       :disabled="isLoading"
                       :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
@@ -129,6 +140,7 @@
                     </button>
                     
                     <button
+                      :id="`share-collection-${collection.id}`"
                       @click="handleDropdownAction('share', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
@@ -139,6 +151,7 @@
                     <div class="border-t border-gray-100 my-1" />
                     
                     <button
+                      :id="`delete-collection-${collection.id}`"
                       @click="handleDropdownAction('delete', collection.id)"
                       class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                     >
@@ -167,7 +180,7 @@
 
     <!-- Footer -->
     <div class="p-4 border-t border-gray-200 dark:border-gray-700">
-      <button class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+      <button id="settings-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
         <Settings class="w-4 h-4" />
         <span>Settings</span>
       </button>

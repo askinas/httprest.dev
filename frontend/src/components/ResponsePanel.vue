@@ -34,6 +34,7 @@
           
           <div class="flex items-center space-x-2">
             <button
+              id="view-mode-toggle-btn"
               @click="toggleViewMode"
               :class="[`p-2 rounded-lg transition-colors`, {
                 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400': viewMode === 'pretty',
@@ -43,12 +44,13 @@
               <Eye class="w-4 h-4" />
             </button>
             <button
+              id="copy-response-btn"
               @click="copyToClipboard(formatJson(response.data))"
               class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
             >
               <Copy class="w-4 h-4" />
             </button>
-            <button class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
+            <button id="download-response-btn" class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
               <Download class="w-4 h-4" />
             </button>
           </div>
@@ -59,6 +61,7 @@
       <div class="border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8 px-4">
           <button
+            id="response-body-tab-btn"
             @click="activeTab = 'body'"
             :class="[`py-3 px-1 border-b-2 font-medium text-xs transition-colors`, {
               'border-blue-500 text-blue-600': activeTab === 'body',
@@ -68,6 +71,7 @@
             Body
           </button>
           <button
+            id="response-headers-tab-btn"
             @click="activeTab = 'headers'"
             :class="[`py-3 px-1 border-b-2 font-medium text-xs transition-colors`, {
               'border-blue-500 text-blue-600': activeTab === 'headers',

@@ -5,6 +5,7 @@
       <div class="flex space-x-2">
         <div class="relative">
           <select
+            id="request-method-select"
             :value="method"
             @change="(e) => emit('method-change', (e.target as HTMLSelectElement).value)"
             :class="[`appearance-none bg-white dark:bg-gray-700 dark:text-white border-2 rounded-lg px-3 py-1.5 pr-6 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`, getMethodColor(method)]"
@@ -19,6 +20,7 @@
         </div>
         
         <input
+          id="request-url-input"
           type="text"
           :value="url"
           @input="(e) => emit('url-change', (e.target as HTMLInputElement).value)"
@@ -28,6 +30,7 @@
         
         <div class="flex">
           <button
+            id="save-request-btn"
             @click="handleSave"
             class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded-l-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors flex items-center space-x-1 text-xs"
           >
@@ -37,6 +40,7 @@
           
           <div class="relative">
             <button
+              id="save-dropdown-btn"
               @click="showSaveDropdown = !showSaveDropdown"
               class="h-full px-2 py-1 bg-green-600 hover:bg-green-700 text-white border-l border-green-500 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
             >
@@ -46,6 +50,7 @@
             <div v-if="showSaveDropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
               <div class="py-1">
                 <button
+                  id="save-as-btn"
                   @click="handleSaveAs"
                   class="w-full flex items-center space-x-2 px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
@@ -58,6 +63,7 @@
         </div>
         
         <button
+          id="send-request-btn"
           @click="emit('send-request')"
           :disabled="isLoading || !url.trim()"
           class="ml-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center space-x-1 text-xs"
@@ -72,6 +78,7 @@
     <div class="border-b border-gray-200 dark:border-gray-700">
       <nav class="flex space-x-6 px-3">
         <button
+          id="params-tab-btn"
           @click="activeTab = 'params'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'params',
@@ -81,6 +88,7 @@
           Params ({{ params.filter(p => p.enabled).length }})
         </button>
         <button
+          id="headers-tab-btn"
           @click="activeTab = 'headers'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'headers',
@@ -90,6 +98,7 @@
           Headers ({{ headers.filter(h => h.enabled).length }})
         </button>
         <button
+          id="authorization-tab-btn"
           @click="activeTab = 'authorization'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'authorization',
@@ -99,6 +108,7 @@
           Authorization
         </button>
         <button
+          id="body-tab-btn"
           @click="activeTab = 'body'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'body',
@@ -108,6 +118,7 @@
           Body
         </button>
         <button
+          id="pre-script-tab-btn"
           @click="activeTab = 'pre-script'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'pre-script',
@@ -117,6 +128,7 @@
           Pre-script
         </button>
         <button
+          id="post-script-tab-btn"
           @click="activeTab = 'post-script'"
           :class="[`py-2 px-1 border-b-2 font-medium text-xs transition-colors`, {
             'border-blue-500 text-blue-600': activeTab === 'post-script',
@@ -134,12 +146,14 @@
         <div class="space-y-2">
           <div v-for="(param, index) in params" :key="index" class="flex items-center space-x-2">
             <input
+              :id="`param-enabled-${index}`"
               type="checkbox"
               :checked="param.enabled"
               @change="(e) => updateParam(index, 'enabled', (e.target as HTMLInputElement).checked)"
               class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
             />
             <input
+              :id="`param-key-${index}`"
               type="text"
               :value="param.key"
               @input="(e) => updateParam(index, 'key', (e.target as HTMLInputElement).value)"
@@ -147,6 +161,7 @@
               class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
             />
             <input
+              :id="`param-value-${index}`"
               type="text"
               :value="param.value"
               @input="(e) => updateParam(index, 'value', (e.target as HTMLInputElement).value)"
@@ -154,6 +169,7 @@
               class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
             />
             <button
+              :id="`remove-param-${index}`"
               @click="removeParam(index)"
               class="p-1 text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
             >
@@ -161,6 +177,7 @@
             </button>
           </div>
           <button
+            id="add-param-btn"
             @click="addParam"
             class="flex items-center space-x-1 px-2 py-1.5 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
@@ -173,12 +190,14 @@
         <div class="space-y-2">
           <div v-for="(header, index) in headers" :key="index" class="flex items-center space-x-2">
             <input
+              :id="`header-enabled-${index}`"
               type="checkbox"
               :checked="header.enabled"
               @change="(e) => updateHeader(index, 'enabled', (e.target as HTMLInputElement).checked)"
               class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
             />
             <input
+              :id="`header-key-${index}`"
               type="text"
               :value="header.key"
               @input="(e) => updateHeader(index, 'key', (e.target as HTMLInputElement).value)"
@@ -186,6 +205,7 @@
               class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
             />
             <input
+              :id="`header-value-${index}`"
               type="text"
               :value="header.value"
               @input="(e) => updateHeader(index, 'value', (e.target as HTMLInputElement).value)"
@@ -193,6 +213,7 @@
               class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
             />
             <button
+              :id="`remove-header-${index}`"
               @click="removeHeader(index)"
               class="p-1 text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
             >
@@ -200,6 +221,7 @@
             </button>
           </div>
           <button
+            id="add-header-btn"
             @click="addHeader"
             class="flex items-center space-x-1 px-2 py-1.5 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
@@ -214,6 +236,7 @@
             Authorization Type
           </label>
           <select
+            id="auth-type-select"
             :value="authType"
             @change="(e) => emit('auth-change', (e.target as HTMLSelectElement).value, {})">
             <option v-for="type in authTypes" :key="type" :value="type">{{ type }}</option>
@@ -226,6 +249,7 @@
               Token
             </label>
             <input
+              id="bearer-token-input"
               type="text"
               :value="authConfig.token || ''"
               @input="(e) => updateAuthConfig('token', (e.target as HTMLInputElement).value)"
@@ -241,6 +265,7 @@
               Username
             </label>
             <input
+              id="basic-auth-username-input"
               type="text"
               :value="authConfig.username || ''"
               @input="(e) => updateAuthConfig('username', (e.target as HTMLInputElement).value)"
@@ -253,6 +278,7 @@
               Password
             </label>
             <input
+              id="basic-auth-password-input"
               type="password"
               :value="authConfig.password || ''"
               @input="(e) => updateAuthConfig('password', (e.target as HTMLInputElement).value)"
@@ -268,6 +294,7 @@
               Key
             </label>
             <input
+              id="api-key-key-input"
               type="text"
               :value="authConfig.key || ''"
               @input="(e) => updateAuthConfig('key', (e.target as HTMLInputElement).value)"
@@ -280,6 +307,7 @@
               Value
             </label>
             <input
+              id="api-key-value-input"
               type="text"
               :value="authConfig.value || ''"
               @input="(e) => updateAuthConfig('value', (e.target as HTMLInputElement).value)"
@@ -292,6 +320,7 @@
               Add to
             </label>
             <select
+              id="api-key-add-to-select"
               :value="authConfig.addTo || 'header'"
               @change="(e) => updateAuthConfig('addTo', (e.target as HTMLSelectElement).value)"
               class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
@@ -305,19 +334,19 @@
       <div v-else-if="activeTab === 'body'" class="p-3">
         <div class="flex items-center space-x-4 mb-3">
           <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
-            <input type="radio" value="raw" :checked="bodyType === 'raw'" @change="updateBodyType('raw')" class="form-radio" />
+            <input id="body-type-raw-radio" type="radio" value="raw" :checked="bodyType === 'raw'" @change="updateBodyType('raw')" class="form-radio" />
             <span>Raw</span>
           </label>
           <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
-            <input type="radio" value="form-data" :checked="bodyType === 'form-data'" @change="updateBodyType('form-data')" class="form-radio" />
+            <input id="body-type-form-data-radio" type="radio" value="form-data" :checked="bodyType === 'form-data'" @change="updateBodyType('form-data')" class="form-radio" />
             <span>Form Data</span>
           </label>
           <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
-            <input type="radio" value="x-www-form-urlencoded" :checked="bodyType === 'x-www-form-urlencoded'" @change="updateBodyType('x-www-form-urlencoded')" class="form-radio" />
+            <input id="body-type-urlencoded-radio" type="radio" value="x-www-form-urlencoded" :checked="bodyType === 'x-www-form-urlencoded'" @change="updateBodyType('x-www-form-urlencoded')" class="form-radio" />
             <span>x-www-form-urlencoded</span>
           </label>
           <label class="flex items-center space-x-2 text-xs text-gray-700 dark:text-gray-300">
-            <input type="radio" value="binary" :checked="bodyType === 'binary'" @change="updateBodyType('binary')" class="form-radio" />
+            <input id="body-type-binary-radio" type="radio" value="binary" :checked="bodyType === 'binary'" @change="updateBodyType('binary')" class="form-radio" />
             <span>Binary</span>
           </label>
         </div>
@@ -333,6 +362,7 @@
         />
         <div v-if="bodyType === 'binary'" class="p-3">
           <input
+            id="binary-file-input"
             type="file"
             @change="(e) => emit('body-change', { type: 'binary', data: (e.target as HTMLInputElement).files?.[0] })"
             class="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
@@ -343,6 +373,7 @@
             Request Body (JSON)
           </label>
           <textarea
+            id="raw-body-textarea"
             :value="body"
             @input="(e) => emit('body-change', { type: 'raw', data: (e.target as HTMLTextAreaElement).value })"
             placeholder='{
@@ -359,6 +390,7 @@
             Pre-request Script (JavaScript)
           </label>
           <textarea
+            id="pre-script-textarea"
             :value="preScript"
             @input="(e) => emit('pre-script-change', (e.target as HTMLTextAreaElement).value)"
             placeholder="// This script will be executed before the request is sent
@@ -380,6 +412,7 @@ pm.request.headers.add({
             Post-response Script (JavaScript)
           </label>
           <textarea
+            id="post-script-textarea"
             :value="postScript"
             @input="(e) => emit('post-script-change', (e.target as HTMLTextAreaElement).value)"
             placeholder="// This script will be executed after the response is received

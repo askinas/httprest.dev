@@ -4,6 +4,7 @@
     <ul>
       <li
         v-for="item in history"
+        :id="`history-item-${item.id}`"
         :key="item.id"
         class="flex items-center space-x-2 p-1 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer"
         @click="$emit('select-history', item)"

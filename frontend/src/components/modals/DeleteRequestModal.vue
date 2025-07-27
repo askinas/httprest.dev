@@ -7,6 +7,7 @@
       </p>
       <div class="flex justify-end space-x-4">
         <button
+          id="cancel-delete-request-btn"
           type="button"
           @click="emit('close')"
           class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -14,6 +15,7 @@
           Cancel
         </button>
         <button
+          id="delete-request-submit-btn"
           type="button"
           @click="handleDelete"
           class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"

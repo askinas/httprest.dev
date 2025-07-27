@@ -2,6 +2,7 @@
   <div v-if="isFolder" :key="item.id">
     <div class="flex items-center group hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
       <button
+        :id="`folder-toggle-${item.id}`"
         @click="() => handleFolderToggle(item.id)"
         :class="`flex-1 flex items-center space-x-2 py-1.5 text-left`"
         :style="{ paddingLeft }"
@@ -23,6 +24,7 @@
       
       <div class="relative" v-click-outside="closeDropdown">
         <button
+          :id="`folder-options-${item.id}`"
           @click="(e) => {
             e.stopPropagation();
             openDropdown = openDropdown === `folder-${item.id}` ? null : `folder-${item.id}`;
@@ -35,6 +37,7 @@
         <div v-if="openDropdown === `folder-${item.id}`" class="absolute right-0 top-full mt-1 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
             <div class="py-1">
               <button
+                :id="`rename-folder-${item.id}`"
                 @click="() => handleFolderDropdownAction('edit', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
@@ -43,6 +46,7 @@
               </button>
               
               <button
+                :id="`add-subfolder-${item.id}`"
                 @click="() => handleFolderDropdownAction('addFolder', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
@@ -51,6 +55,7 @@
               </button>
               
               <button
+                :id="`add-request-to-folder-${item.id}`"
                 @click="() => handleFolderDropdownAction('newRequest', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
@@ -61,14 +66,16 @@
               <div class="border-t border-gray-100 my-1"></div>
               
               <button
+                :id="`duplicate-folder-${item.id}`"
                 @click="() => handleFolderDropdownAction('duplicate', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              >  
+              >
                 <Copy class="w-3 h-3" />
                 <span>Duplicate</span>
               </button> 
 
               <button
+                :id="`export-folder-${item.id}`"
                 @click="() => handleFolderDropdownAction('export', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
@@ -77,6 +84,7 @@
               </button>
               
               <button
+                :id="`delete-folder-${item.id}`"
                 @click="() => handleFolderDropdownAction('delete', item.id)"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
               >
@@ -119,6 +127,7 @@
   </div>
   <div v-else :key="item.id" class="flex items-center group hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
     <button
+      :id="`request-item-${item.id}`"
       @click="() => handleRequestClick(item as Request)"
       :class="`flex-1 flex items-center space-x-2 py-1.5 text-left`"
       :style="{ paddingLeft }"
@@ -131,6 +140,7 @@
     
     <div class="relative" v-click-outside="closeDropdown">
       <button
+        :id="`request-options-${item.id}`"
         @click="(e) => {
           e.stopPropagation();
           openDropdown = openDropdown === `request-${item.id}` ? null : `request-${item.id}`;
@@ -143,6 +153,7 @@
       <div v-if="openDropdown === `request-${item.id}`" class="absolute right-0 top-full mt-1 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
         <div class="py-1">
           <button
+            :id="`rename-request-${item.id}`"
             @click="() => handleRequestDropdownAction('edit', item.id)"
             class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
@@ -151,6 +162,7 @@
           </button>
           
           <button
+            :id="`duplicate-request-${item.id}`"
             @click="() => handleRequestDropdownAction('duplicate', item.id)"
             class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
@@ -159,6 +171,7 @@
           </button>
           
           <button
+            :id="`share-request-${item.id}`"
             @click="() => handleRequestDropdownAction('share', item.id)"
             class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
@@ -169,6 +182,7 @@
           <div class="border-t border-gray-100 my-1"></div>
           
           <button
+            :id="`delete-request-${item.id}`"
             @click="() => handleRequestDropdownAction('delete', item.id)"
             class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
           >

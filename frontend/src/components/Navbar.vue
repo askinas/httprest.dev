@@ -8,6 +8,7 @@
       <!-- Environment Selector -->
       <div class="relative">
         <button
+          id="env-selector-btn"
           @click="showEnvironments = !showEnvironments"
           class="flex items-center space-x-2 px-2 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
         >
@@ -19,6 +20,7 @@
           <div class="p-2">
             <div class="mb-2">
               <button
+                id="no-environment-btn"
                 @click="emit('environment-select', null); showEnvironments = false;"
                 :class="[`w-full text-left px-3 py-2 text-xs rounded-lg transition-colors dark:text-gray-300`, {
                   'bg-blue-50 text-blue-600': !activeEnvironment,
@@ -32,6 +34,7 @@
             <div v-if="environments.length > 0" class="border-t border-gray-100 pt-2 mb-2">
               <div v-for="env in environments" :key="env.id" class="flex items-center group">
                 <button
+                  :id="`env-select-${env.id}`"
                   @click="emit('environment-select', env); showEnvironments = false;"
                   :class="[`flex-1 text-left px-3 py-2 text-xs rounded-lg transition-colors dark:text-gray-300`, {
                     'bg-blue-50 text-blue-600': activeEnvironment?.id === env.id,
@@ -42,12 +45,14 @@
                 </button>
                 <div class="opacity-0 group-hover:opacity-100 flex items-center space-x-1 pr-2">
                   <button
+                    :id="`edit-env-${env.id}`"
                     @click="openEnvModal(env)"
                     class="p-1 text-gray-400 dark:text-gray-500 hover:text-blue-600 transition-colors"
                   >
                     <Edit2 class="w-3 h-3" />
                   </button>
                   <button
+                    :id="`delete-env-${env.id}`"
                     @click="emit('environment-delete', env.id)"
                     class="p-1 text-gray-400 dark:text-gray-500 hover:text-red-600 transition-colors"
                   >
@@ -59,6 +64,7 @@
             
             <div class="border-t border-gray-100 pt-2">
               <button
+                id="add-env-btn"
                 @click="openEnvModal()"
                 class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
               >
@@ -72,6 +78,7 @@
 
       <!-- Theme Toggle -->
       <button
+        id="theme-toggle-btn"
         @click="toggleTheme"
         class="p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
         :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
@@ -83,6 +90,7 @@
       <!-- Offline/Online Toggle -->
       <div class="relative group flex items-center">
         <button
+          id="online-mode-toggle-btn"
           @click="uiStore.toggleOnlineMode"
           class="p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           :title="isOnline ? 'Switch to offline mode' : 'Switch to online mode'"
@@ -103,6 +111,7 @@
       <!-- Profile -->
       <div class="relative">
         <button
+          id="profile-btn"
           @click="showProfile = !showProfile"
           class="flex items-center space-x-2 p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
         >
@@ -119,12 +128,12 @@
               <p class="text-xs text-gray-500 dark:text-gray-400">{{ user.email }}</p>
             </div>
             
-            <button class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <button id="settings-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
               <Settings class="w-4 h-4" />
               <span>Settings</span>
             </button>
             
-            <button class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+            <button id="sign-out-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
               <LogOut class="w-4 h-4" />
               <span>Sign Out</span>
             </button>
@@ -148,6 +157,7 @@
               Environment Name
             </label>
             <input
+              id="env-name-input"
               type="text"
               v-model="envName"
               placeholder="e.g., Development, Production"
@@ -162,18 +172,21 @@
             <div class="space-y-2 max-h-48 overflow-y-auto">
               <div v-for="(variable, index) in envVariables" :key="index" class="flex items-center space-x-2">
                 <input
+                  :id="`env-var-key-${index}`"
                   type="text"
                   v-model="variable.key"
                   placeholder="Variable name"
                   class="flex-1 px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
                 />
                 <input
+                  :id="`env-var-value-${index}`"
                   type="text"
                   v-model="variable.value"
                   placeholder="Variable value"
                   class="flex-1 px-2 py-1.5 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
                 />
                 <button
+                  :id="`remove-env-var-${index}`"
                   @click="removeVariable(index)"
                   class="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
                 >
@@ -183,6 +196,7 @@
             </div>
             
             <button
+              id="add-env-var-btn"
               @click="addVariable"
               class="mt-2 flex items-center space-x-2 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
             >
@@ -194,12 +208,14 @@
         
         <div class="flex justify-end space-x-3 mt-6">
           <button
+            id="cancel-env-modal-btn"
             @click="closeEnvModal"
             class="px-4 py-2 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
           >
             Cancel
           </button>
           <button
+            id="save-env-btn"
             @click="saveEnvironment"
             :disabled="!envName.trim()"
             class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"

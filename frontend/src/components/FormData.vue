@@ -3,12 +3,14 @@
     <div class="space-y-2">
       <div v-for="(param, index) in entries" :key="index" class="flex items-center space-x-2">
         <input
+          :id="`form-data-enabled-${index}`"
           type="checkbox"
           :checked="param.enabled"
           @change="(e) => updateEntry(index, 'enabled', (e.target as HTMLInputElement).checked)"
           class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 dark:bg-gray-700"
         />
         <input
+          :id="`form-data-key-${index}`"
           type="text"
           :value="param.key"
           @input="(e) => updateEntry(index, 'key', (e.target as HTMLInputElement).value)"
@@ -17,6 +19,7 @@
         />
         <input
           v-if="param.type === 'text'"
+          :id="`form-data-value-${index}`"
           type="text"
           :value="param.value"
           @input="(e) => updateEntry(index, 'value', (e.target as HTMLInputElement).value)"
@@ -25,11 +28,13 @@
         />
         <input
           v-else
+          :id="`form-data-value-${index}`"
           type="file"
           @change="(e) => updateEntry(index, 'value', (e.target as HTMLInputElement).files?.[0])"
           class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
         />
         <select
+          :id="`form-data-type-${index}`"
           :value="param.type"
           @change="(e) => updateEntry(index, 'type', (e.target as HTMLSelectElement).value)"
           class="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
@@ -38,6 +43,7 @@
           <option value="file">File</option>
         </select>
         <button
+          :id="`form-data-remove-${index}`"
           @click="removeEntry(index)"
           class="p-1 text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
         >
@@ -45,6 +51,7 @@
         </button>
       </div>
       <button
+        id="add-form-data-entry"
         @click="addEntry"
         class="flex items-center space-x-1 px-2 py-1.5 text-xs text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
       >
