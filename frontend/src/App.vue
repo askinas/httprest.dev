@@ -18,11 +18,15 @@
       <Navbar
         :environments="environments"
         :active-environment="activeEnvironment"
-        :user="user"
+        :user="navbarUser"
+        :is-authenticated="isAuthenticated"
+        :checking="authStore.checking"
         @environment-select="(env) => environmentStore.selectEnvironment(env ? env.id : null)"
         @environment-create="handleEnvironmentCreate"
         @environment-update="handleEnvironmentUpdate"
         @environment-delete="handleEnvironmentDelete"
+        @sign-in="showLoginModal = true"
+        @sign-out="handleSignOut"
       />
 
       <TabBar
@@ -115,6 +119,14 @@
                        @close="isRenameRequestModalOpen = false"
                        @rename="handleRenameRequest"
                      />
+
+     <LoginModal v-if="showLoginModal" @close="showLoginModal = false" @logged-in="onLoggedIn" @open-signup="() => { showLoginModal = false; showSignupModal = true; }" />
+     <SignUpModal
+       v-if="showSignupModal"
+       @close="showSignupModal = false"
+       @registered="onRegistered"
+       @open-login="() => { showSignupModal = false; showLoginModal = true; }"
+     />
                    </div>
                  </template>
 
@@ -125,6 +137,7 @@ import { useHistoryStore } from './stores/history';
 import { useTabsStore } from './stores/tabs';
 import { useCollectionStore } from './stores/collection';
 import { useUIStore } from './stores/ui';
+import { useWorkspaceStore } from './stores/workspace';
 import { storeToRefs } from 'pinia';
 import { apiClient } from './services/api';
 import Sidebar from './components/Sidebar.vue';
@@ -140,7 +153,10 @@ import DeleteRequestModal from './components/modals/DeleteRequestModal.vue';
 import AddFolderModal from './components/modals/AddFolderModal.vue';
 import RenameFolderModal from './components/modals/RenameFolderModal.vue';
 import RenameRequestModal from './components/modals/RenameRequestModal.vue';
+import LoginModal from './components/modals/LoginModal.vue';
+import SignUpModal from './components/modals/SignUpModal.vue';
 import { Tab, Collection, Folder, Request, ResponseData, User, History } from './types';
+import { useAuthStore } from './stores/auth';
 
     const environmentStore = useEnvironmentStore();
     const { environments, activeEnvironment } = storeToRefs(environmentStore);
@@ -151,17 +167,27 @@ import { Tab, Collection, Folder, Request, ResponseData, User, History } from '.
     const collectionStore = useCollectionStore();
     const { collections } = storeToRefs(collectionStore);
     const uiStore = useUIStore();
+    const authStore = useAuthStore();
+    const workspaceStore = useWorkspaceStore();
+    
+    const showLoginModal = ref(false);
+    const showSignupModal = ref(false);
     
     onMounted(async () => {
+      await workspaceStore.ensureDefaultWorkspace();
       await environmentStore.fetchEnvironments();
       await historyStore.fetchHistory();
       await collectionStore.fetchCollections();
+      await authStore.checkAuth();
     });
     
-    const user = ref<User>({
-      id: '1',
-      name: 'John Doe',
-      email: 'john.doe@example.com'
+    const isAuthenticated = computed(() => authStore.isAuthenticated);
+    const navbarUser = computed<User>(() => {
+      if (authStore.user) {
+        return authStore.user;
+      }
+      // default guest-like user (no avatar)
+      return { id: '', name: 'Guest', email: '' };
     });
     
     const isCreateCollectionModalOpen = ref(false);
@@ -404,5 +430,17 @@ const handleAddFolder = async (name: string) => {
     isAddFolderModalOpen.value = false;
     collectionToAddTo.value = null;
   }
+};
+
+const onLoggedIn = () => {
+  // nothing else required; navbar will update via store
+};
+
+const onRegistered = () => {
+  // nothing else required; navbar will update via store
+};
+
+const handleSignOut = async () => {
+  await authStore.logout();
 };
 </script>

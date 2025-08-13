@@ -108,36 +108,73 @@
         </div>
       </div>
 
-      <!-- Profile -->
+      <!-- Profile / Auth -->
       <div class="relative">
-        <button
-          id="profile-btn"
-          @click="showProfile = !showProfile"
-          class="flex items-center space-x-2 p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+        <!-- Loading/Verifying Layer -->
+        <div
+          v-show="checking"
+          class="absolute inset-0 flex items-center justify-center transition-opacity duration-300 ease-out pointer-events-none"
+          :aria-busy="checking"
         >
-          <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="w-5 h-5 rounded-full" />
-          <div v-else class="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
-            <User class="w-3 h-3 text-white" />
-          </div>
-        </button>
-
-        <div v-if="showProfile" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
-          <div class="p-2">
-            <div class="px-3 py-2 border-b border-gray-100 dark:border-gray-700 mb-2">
-              <p class="text-xs font-medium text-gray-800 dark:text-white">{{ user.name }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400">{{ user.email }}</p>
+          <div class="relative">
+            <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center filter blur-sm transition-all">
+              <User class="w-4 h-4 text-gray-500 dark:text-gray-400" />
             </div>
-            
-            <button id="settings-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-              <Settings class="w-4 h-4" />
-              <span>Settings</span>
-            </button>
-            
-            <button id="sign-out-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
-              <LogOut class="w-4 h-4" />
-              <span>Sign Out</span>
-            </button>
+            <Loader2 class="w-4 h-4 absolute inset-0 m-auto text-gray-500 dark:text-gray-400 animate-spin" />
           </div>
+        </div>
+
+        <!-- Final Layer - Authenticated -->
+        <div
+          v-if="isAuthenticated"
+          class="relative transition-opacity duration-300 ease-out"
+          :class="checking ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+        >
+          <button
+            id="profile-btn"
+            @click="showProfile = !showProfile"
+            class="flex items-center justify-center p-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors w-8 h-8"
+            aria-label="User menu"
+          >
+            <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="w-6 h-6 rounded-full" />
+            <div v-else class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-[10px] font-semibold text-white">
+              {{ userInitials }}
+            </div>
+          </button>
+
+          <div v-if="showProfile" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+            <div class="p-2">
+              <div class="px-3 py-2 border-b border-gray-100 dark:border-gray-700 mb-2">
+                <p class="text-xs font-medium text-gray-800 dark:text-white truncate">{{ user.name }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</p>
+              </div>
+              
+              <button id="settings-btn" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                <Settings class="w-4 h-4" />
+                <span>Settings</span>
+              </button>
+              
+              <button id="sign-out-btn" @click="emit('sign-out')" class="w-full flex items-center space-x-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                <LogOut class="w-4 h-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Layer - Not Authenticated -->
+        <div
+          v-else
+          class="transition-opacity duration-300 ease-out"
+          :class="checking ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+        >
+          <button
+            id="sign-in-btn"
+            @click="emit('sign-in')"
+            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg transition-colors"
+          >
+            Sign In
+          </button>
         </div>
       </div>
     </div>
@@ -236,10 +273,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useUIStore } from '../stores/ui';
-import { ChevronDown, Plus, Edit2, Trash2, User, Settings, LogOut, Moon, Sun, Wifi, WifiOff } from 'lucide-vue-next';
+import { ChevronDown, Plus, Edit2, Trash2, Settings, LogOut, Moon, Sun, Wifi, WifiOff, Loader2, User } from 'lucide-vue-next';
 import { Environment, User as UserType } from '../types';
 
 const uiStore = useUIStore();
@@ -249,6 +286,7 @@ interface NavbarProps {
   environments: Environment[];
   activeEnvironment: Environment | null;
   user: UserType;
+  isAuthenticated: boolean; checking: boolean;
 }
 
 const props = defineProps<NavbarProps>();
@@ -258,6 +296,8 @@ const emit = defineEmits([
   'environment-create',
   'environment-update',
   'environment-delete',
+  'sign-in',
+  'sign-out',
   ]);
 const showEnvironments = ref(false);
 const showProfile = ref(false);
@@ -266,7 +306,7 @@ const editingEnv = ref<Environment | null>(null);
 const envName = ref('');
 const envVariables = ref<Array<{key: string, value: string}>>([]);
 
-// Theme logic (simplified for now, consider a global store or composable for full app)
+// Theme logic
 const isDark = ref(localStorage.getItem('theme') === 'dark');
 
 watch(isDark, (newVal) => {
@@ -333,4 +373,16 @@ const updateVariable = (index: number, field: 'key' | 'value', value: string) =>
 const removeVariable = (index: number) => {
   envVariables.value.splice(index, 1);
 };
+
+const userInitials = computed(() => {
+  const name = props.user?.name || '';
+  const email = props.user?.email || '';
+  const base = name || email;
+  if (!base) return 'U';
+  const parts = base.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return base.slice(0, 2).toUpperCase();
+});
 </script>
