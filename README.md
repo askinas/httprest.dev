@@ -11,7 +11,7 @@
 
 ## 🚀 Overview
 
-HTTPRest.dev is a modern, full-stack HTTP REST API client designed for developers who need a reliable, feature-rich tool for testing and debugging APIs. Built with Vue 3 and Rust, it offers a seamless offline-first experience with advanced features like request collections, environment management, and comprehensive history tracking.
+HTTPRest.dev is a modern, full-stack HTTP REST API client and Mock Server designed for developers who need a reliable, feature-rich tool for testing and debugging APIs. Built with Vue 3 and Rust Lambda for BE Proxy, express for BE-API, and supabase BE DB, it offers a seamless offline-first experience with advanced features like request collections, environment management, Moc APi management and comprehensive history tracking.
 
 ### ✨ Key Features
 

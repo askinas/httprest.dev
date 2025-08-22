@@ -205,8 +205,43 @@
           <div v-else-if="activeNav === 'environments'" class="p-4">
             <div class="text-sm text-gray-600 dark:text-gray-300">Environments coming soon</div>
           </div>
-          <div v-else class="p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-300">Mock Server coming soon</div>
+          <div v-else-if="activeNav === 'mockserver'" class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Mock Servers</h3>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="px-2 py-1 text-xs rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                  @click="uiStore.openCreateMock()"
+                >
+                  Create mock
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div
+                v-for="m in mockStore.mocks"
+                :key="m.id"
+                class="flex items-center justify-between border border-gray-200 dark:border-gray-700 rounded-md px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+                @click="mockStore.openMockDetail(m.id)"
+              >
+                <div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ m.name }}</div>
+                  <div class="text-xs text-gray-500">{{ m.baseUrl }}</div>
+                </div>
+                <span
+                  class="text-[10px] px-2 py-0.5 rounded border"
+                  :class="m.visibility === 'public' ? 'text-green-700 border-green-300' : 'text-yellow-700 border-yellow-300'"
+                >
+                  {{ m.visibility }}
+                </span>
+              </div>
+
+              <div v-if="mockStore.mocks.length === 0" class="text-xs text-gray-500">
+                No mock servers yet. Use the button above to create one.
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -261,6 +296,7 @@ import { useCollectionStore } from '../stores/collection';
 import { useWorkspaceStore } from '../stores/workspace';
 import { useUIStore } from '../stores/ui'; // Import the new UI store
 import { Folder, History as HistoryIcon, Plus, ChevronRight, ChevronDown, Globe, Server, Settings, MoreVertical, Edit2, FolderPlus, FileText, Share2, Copy, Trash2, Download, Upload, Loader2 as Loading } from 'lucide-vue-next';
+import { useMockStore } from '../stores/mock';
 import TreeItem from './TreeItem.vue';
 import HistoryComponent from './History.vue';
 import RenameFolderModal from './modals/RenameFolderModal.vue';
@@ -291,7 +327,7 @@ const emit = defineEmits([
 ]);
 
 const activeTab = ref<'collections' | 'history'>('collections');
-const activeNav = ref<'collections' | 'history' | 'environments' | 'mockserver'>('collections');
+const activeNav = computed<'collections' | 'history' | 'environments' | 'mockserver'>({ get: () => uiStore.activeNav, set: (v) => uiStore.setActiveNav(v) });
 const isCreateWorkspaceModalOpen = ref(false);
 const expandedCollections = ref<Set<string>>(new Set());
 const expandedFolders = ref<Set<string>>(new Set());
@@ -300,6 +336,7 @@ const tabsStore = useTabsStore();
 const collectionStore = useCollectionStore();
 const uiStore = useUIStore(); // Use the UI store
 const workspaceStore = useWorkspaceStore();
+const mockStore = useMockStore();
 workspaceStore.ensureDefaultWorkspace();
 const currentWorkspaceName = computed(() => workspaceStore.activeWorkspace?.name || 'My Workspace');
 

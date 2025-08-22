@@ -73,6 +73,7 @@ export interface Tab {
   collectionId?: string;
   parentId?: string;
   requestId?: string;
+  mockId?: string;
   name: string;
   method: string;
   url: string;
@@ -110,3 +111,7 @@ export interface History extends Tab {
   timestamp: number;
   count: number;
 }
+
+// Mock server domain re-exports (aliased to avoid naming conflicts)
+export type { MockServer } from './mock';
+export type { Route as MockRoute, Example as MockExample, Environment as MockEnvironment, EnvironmentVariable as MockEnvironmentVariable } from './mock';

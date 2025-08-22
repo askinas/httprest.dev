@@ -71,6 +71,21 @@ services:
     profiles:
       - production
 
+# Mock runtime service
+  mock_server:
+    build:
+      context: ./mock_server
+      dockerfile: Dockerfile
+    container_name: httprest-mock-server
+    ports:
+      - "4500:4500"
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - RUNTIME_BASE_HOST=mock.httprest.dev
+      - LOG_LEVEL=info
+      - PORT=4500
+    restart: unless-stopped
 volumes:
   backend_cargo_cache:
   backend_target_cache:

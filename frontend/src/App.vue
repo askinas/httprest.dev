@@ -30,43 +30,47 @@
       />
 
       <TabBar
-        :tabs="tabs"
-        :active-tab-id="activeTabId"
-        @tab-select="(id) => activeTabId = id"
+        :tabs="visibleTabs"
+        :active-tab-id="activeTabIdForView"
+        @tab-select="tabsStore.setActiveTab"
         @tab-close="handleTabClose"
         @new-tab="handleNewTab"
       />
 
       <div class="flex-1 flex flex-col min-h-0">
-        <RequestPanel
-          :method="activeTab.method"
-          :url="activeTab.url"
-          :headers="activeTab.headers"
-          :params="activeTab.params"
-          :body="activeTab.body"
-          :body-type="activeTab.bodyType"
-          :auth-type="activeTab.authType"
-          :auth-config="activeTab.authConfig"
-          :pre-script="activeTab.preScript"
-          :post-script="activeTab.postScript"
-          @method-change="(method) => updateActiveTab({ method })"
-          @url-change="(url) => updateActiveTab({ url })"
-          @headers-change="(headers) => updateActiveTab({ headers })"
-          @params-change="(params) => updateActiveTab({ params })"
-          @body-change="(body) => updateActiveTab({ body: body.data, bodyType: body.type })"
-          @auth-change="handleAuthChange"
-          @pre-script-change="(preScript) => updateActiveTab({ preScript })"
-          @post-script-change="(postScript) => updateActiveTab({ postScript })"
-          @send-request="handleSendRequest"
-          @save="handleSave"
-          @save-as="handleSaveAs"
-          :is-loading="activeTab.isLoading"
-        />
-
-        <ResponsePanel
-          :response="activeTab.response"
-          :is-loading="activeTab.isLoading"
-        />
+        <template v-if="uiActiveNav === 'mockserver'">
+          <MockServerPanel />
+        </template>
+        <template v-else>
+          <RequestPanel
+            :method="activeTab.method"
+            :url="activeTab.url"
+            :headers="activeTab.headers"
+            :params="activeTab.params"
+            :body="activeTab.body"
+            :body-type="activeTab.bodyType"
+            :auth-type="activeTab.authType"
+            :auth-config="activeTab.authConfig"
+            :pre-script="activeTab.preScript"
+            :post-script="activeTab.postScript"
+            @method-change="(method) => updateActiveTab({ method })"
+            @url-change="(url) => updateActiveTab({ url })"
+            @headers-change="(headers) => updateActiveTab({ headers })"
+            @params-change="(params) => updateActiveTab({ params })"
+            @body-change="(body) => updateActiveTab({ body: body.data, bodyType: body.type })"
+            @auth-change="handleAuthChange"
+            @pre-script-change="(preScript) => updateActiveTab({ preScript })"
+            @post-script-change="(postScript) => updateActiveTab({ postScript })"
+            @send-request="handleSendRequest"
+            @save="handleSave"
+            @save-as="handleSaveAs"
+            :is-loading="activeTab.isLoading"
+          />
+          <ResponsePanel
+            :response="activeTab.response"
+            :is-loading="activeTab.isLoading"
+          />
+        </template>
       </div>
     </div>
      <CreateCollectionModal
@@ -127,11 +131,13 @@
        @registered="onRegistered"
        @open-login="() => { showSignupModal = false; showLoginModal = true; }"
      />
+     
+     
                    </div>
                  </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref } from 'vue';
+import { onMounted, computed, ref, watch } from 'vue';
 import { useEnvironmentStore } from './stores/environment';
 import { useHistoryStore } from './stores/history';
 import { useTabsStore } from './stores/tabs';
@@ -155,8 +161,11 @@ import RenameFolderModal from './components/modals/RenameFolderModal.vue';
 import RenameRequestModal from './components/modals/RenameRequestModal.vue';
 import LoginModal from './components/modals/LoginModal.vue';
 import SignUpModal from './components/modals/SignUpModal.vue';
+import MockServerPanel from './components/mock/MockServerPanel.vue';
+
 import { Tab, Collection, Folder, Request, ResponseData, User, History } from './types';
 import { useAuthStore } from './stores/auth';
+import { useMockStore } from './stores/mock';
 
     const environmentStore = useEnvironmentStore();
     const { environments, activeEnvironment } = storeToRefs(environmentStore);
@@ -167,8 +176,21 @@ import { useAuthStore } from './stores/auth';
     const collectionStore = useCollectionStore();
     const { collections } = storeToRefs(collectionStore);
     const uiStore = useUIStore();
+    const uiActiveNav = computed(() => uiStore.activeNav);
+
+    // Show only mock tabs in mockserver, and only request tabs elsewhere
+    const isMockTab = (t: Tab) => (t as any)?.mockId != null || String((t as any)?.method || '') === 'MOCK';
+    const visibleTabs = computed(() => uiActiveNav.value === 'mockserver'
+      ? tabs.value.filter(isMockTab)
+      : tabs.value.filter(t => !isMockTab(t))
+    );
+    const activeTabIdForView = computed(() => {
+      const ids = visibleTabs.value.map(t => t.id);
+      return ids.includes(activeTabId.value) ? activeTabId.value : (ids[0] || activeTabId.value);
+    });
     const authStore = useAuthStore();
     const workspaceStore = useWorkspaceStore();
+    const mockStore = useMockStore();
     
     const showLoginModal = ref(false);
     const showSignupModal = ref(false);
@@ -179,9 +201,25 @@ import { useAuthStore } from './stores/auth';
       await historyStore.fetchHistory();
       await collectionStore.fetchCollections();
       await authStore.checkAuth();
+
+      // Rehydrate mock store from local persistence now that workspaceId is known
+      mockStore.rehydrate();
+
+      // Only seed demo data if, after rehydrate, nothing exists in local store
+      if (mockStore.mocks.length === 0) {
+        mockStore.seedDemoData();
+      }
     });
     
     const isAuthenticated = computed(() => authStore.isAuthenticated);
+
+    // When switching away from Mock Server view, restore the last request tab
+    watch(uiActiveNav, (nav) => {
+      if (nav !== 'mockserver') {
+        tabsStore.restoreLastRequestTab?.();
+      }
+    });
+
     const navbarUser = computed<User>(() => {
       if (authStore.user) {
         return authStore.user;

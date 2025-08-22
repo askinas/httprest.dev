@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import { authLimiter } from './middleware/rateLimiter.js';
 import { authRouter } from './routes/auth.js';
+import { mocksRouter } from './routes/mocks.js';
 import { config } from './config.js';
 import { supabasePublic } from './supabase.js';
 import { getTokenFromRequest } from './middleware/auth.js';
@@ -18,10 +19,11 @@ app.use(
   cors({
     origin: config.FRONTEND_PUBLIC_URL,
     credentials: true,
-    methods: ['GET', 'POST'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
+app.use(express.json());
 app.use(requestLogger);
 
 // health check
@@ -48,6 +50,7 @@ app.get('/me', async (req, res) => {
 
 // auth routes with rate limiting
 app.use('/auth', authLimiter, authRouter);
+app.use('/v1', mocksRouter);
 
 // global error handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
